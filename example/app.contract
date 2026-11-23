@@ -1,0 +1,131 @@
+// The exact-charts example: every chart in the package on one page, fed by
+// app.ts (dates and numbers written there with Intl, 5,000 points cut to
+// 120 by LTTB), with switches for stacked bars, a donut, the loading and
+// empty states, and a right-to-left section.
+use LineChart, AreaChart, BarChart, PieChart, Sparkline, Bars, ChartTable, ChartSeries, ChartSlice, valueAxis, rangedAxis, labelledAxis from "exact-charts"
+
+shape Week
+  series: ChartSeries[]
+  labels: string[]
+
+shape History
+  series: ChartSeries[]
+  labels: string[]
+  raw: number
+  drawn: number
+  ticks: number[]
+  tickLabels: string[]
+
+shape Mix
+  slices: ChartSlice[]
+  total: string
+
+shape Station
+  id: string
+  name: string
+  trend: number[]
+  now: string
+  rising: bool
+
+shape Occupancy
+  values: number[]
+  labels: string[]
+  peak: number
+  summary: string
+
+routes nav
+  home "/"
+
+component Example
+  resource week = weekEnergy() as shape Week
+  resource history = meterHistory(5000, 120) as shape History
+  resource mix = connectorMix() as shape Mix
+  resource stations = stationTrends() as shape Station[] else empty()
+  resource occupancy = hourlyOccupancy() as shape Occupancy
+  state stacked = false
+  state donut = true
+  state loading = false
+  state blank = false
+  state linePick = -1
+  state areaPick = -1
+  state barPick = -1
+  state piePick = -1
+  action setStacked(on: bool)
+    stacked = on
+  action setDonut(on: bool)
+    donut = on
+  action setLoading(on: bool)
+    loading = on
+  action setBlank(on: bool)
+    blank = on
+  action pickLine(i: number)
+    linePick = i
+  action pickArea(i: number)
+    areaPick = i
+  action pickBar(i: number)
+    barPick = i
+  action pickPie(i: number)
+    piePick = i
+  view
+    main testId="root" navigationKey=`${top(nav).id}` width="100%" height="100%"
+      for e in stack(nav) key=e.id
+        column navigationKey=`${e.id}` navigationScroll="content" position="absolute" inset=0 display="flex" flex-direction="column"
+          header display="flex" align-items="center"
+            text "Charts" role="heading" aria-level=1 flex=1
+          scroll id="content" flex=1 min-height=0
+            column gap=28 padding=16 max-width="45rem" margin="0 auto" align-self="stretch"
+              column gap=12 testId="settings"
+                row gap=12 align-items="center"
+                  text "Stacked bars" flex=1
+                  input type="checkbox" role="switch" checked=stacked change=setStacked aria-label="Stacked bars" testId="stacked"
+                row gap=12 align-items="center"
+                  text "Donut" flex=1
+                  input type="checkbox" role="switch" checked=donut change=setDonut aria-label="Donut" testId="donut"
+                row gap=12 align-items="center"
+                  text "Show loading" flex=1
+                  input type="checkbox" role="switch" checked=loading change=setLoading aria-label="Show loading" testId="loading"
+                row gap=12 align-items="center"
+                  text "Show no data" flex=1
+                  input type="checkbox" role="switch" checked=blank change=setBlank aria-label="Show no data" testId="blank"
+
+              section display="flex" flex-direction="column" gap=8
+                text "Energy this week" role="heading" aria-level=2 font="-exact-headline"
+                LineChart(id="line", series=(blank ? [] : week.series), xLabels=week.labels, axis=valueAxis("decimal", 0, " kWh"), label="Energy this week, solar and wind, in kilowatt-hours", emptyText="No readings this week.", loading=(loading or not current(week)), height=180, pick=pickLine)
+                text (linePick >= 0 ? `Picked day ${linePick + 1}` : "Tap a day") font="-exact-footnote" color="-exact-secondary-label" testId="line-picked"
+
+              section display="flex" flex-direction="column" gap=8
+                text "Meter, last 5,000 readings" role="heading" aria-level=2 font="-exact-headline"
+                AreaChart(id="area", series=(blank ? [] : history.series), xLabels=history.labels, axis=labelledAxis("decimal", 1, " kW", history.ticks, history.tickLabels), label="Meter power over the last 5,000 readings", emptyText="No readings yet.", loading=(loading or not current(history)), height=160, pick=pickArea)
+                text `${formatNumber(history.raw, "decimal", 0)} readings drawn as ${history.drawn} ${history.drawn == 1 ? "point" : "points"} (LTTB)` font="-exact-footnote" color="-exact-secondary-label" testId="area-count"
+
+              section display="flex" flex-direction="column" gap=8
+                text "Sessions by day" role="heading" aria-level=2 font="-exact-headline"
+                BarChart(id="bar", series=(blank ? [] : week.series), xLabels=week.labels, axis=valueAxis("compact", 0, ""), stacked=stacked, label=(stacked ? "Sessions by day, stacked" : "Sessions by day, side by side"), emptyText="No sessions yet.", loading=(loading or not current(week)), height=160, pick=pickBar)
+                text (barPick >= 0 ? `Picked bar ${barPick + 1}` : "Tap a day") font="-exact-footnote" color="-exact-secondary-label" testId="bar-picked"
+
+              section display="flex" flex-direction="column" gap=8
+                text "Ports by connector" role="heading" aria-level=2 font="-exact-headline"
+                PieChart(id="pie", slices=(blank ? [] : mix.slices), axis=valueAxis("decimal", 0, ""), donut=donut, centerTitle="ports", centerValue=mix.total, label="Ports by connector type", emptyText="No ports listed.", loading=(loading or not current(mix)), size=168, pick=pickPie)
+                text (piePick >= 0 ? `Picked slice ${piePick + 1}` : "Tap a connector") font="-exact-footnote" color="-exact-secondary-label" testId="pie-picked"
+
+              section display="flex" flex-direction="column" gap=8
+                text "Stations" role="heading" aria-level=2 font="-exact-headline"
+                for s in stations key=s.id
+                  row flex-wrap="wrap" column-gap=12 row-gap=4 align-items="center" testId=`station-${s.id}`
+                    text s.name flex="1 1 8rem" min-width=0
+                    view width=96 flex-shrink=0
+                      Sparkline(values=s.trend, tint=(s.rising ? "-exact-system-green" : "-exact-system-red"), filled=true, label=`${s.name}, ${s.rising ? "rising" : "falling"}, now ${s.now}`, height=28)
+                    text s.now font-variant-numeric="tabular-nums" color="-exact-secondary-label"
+
+              section display="flex" flex-direction="column" gap=8
+                text "Usually busy" role="heading" aria-level=2 font="-exact-headline"
+                Bars(id="occupancy", values=occupancy.values, labels=occupancy.labels, highlight=occupancy.peak, tint="-exact-system-blue", max=1, label=occupancy.summary, height=64)
+                text occupancy.summary font="-exact-footnote" color="-exact-secondary-label"
+
+              section display="flex" flex-direction="column" gap=8
+                text "The week as a table" role="heading" aria-level=2 font="-exact-headline"
+                ChartTable(id="table", series=week.series, xLabels=week.labels, axis=valueAxis("decimal", 0, " kWh"), caption="Energy this week", xTitle="Day")
+
+              section display="flex" flex-direction="column" gap=8 direction="rtl" testId="rtl"
+                text "Right to left" role="heading" aria-level=2 font="-exact-headline"
+                BarChart(id="rtl-bar", series=week.series, xLabels=week.labels, axis=rangedAxis("decimal", 0, "", 0, 40), stacked=true, label="The same week, laid out right to left", emptyText="No sessions yet.", loading=(not current(week)), height=120, pick=pickBar)

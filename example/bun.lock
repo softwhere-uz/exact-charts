@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "example",
+      "dependencies": {
+        "exact-charts": "file:vendor/exact-charts-0.1.0.tgz",
+      },
+    },
+  },
+  "packages": {
+    "exact-charts": ["exact-charts@vendor/exact-charts-0.1.0.tgz", {}, "sha512-IXdvqNTxcAWdTE57knwtdGOi6wbSAVznLg2wPJn7O3FYKTKCY2aXvh4MEo1iN7AynGWXzoX7yh8LE0DsDY4hnw=="],
+  }
+}

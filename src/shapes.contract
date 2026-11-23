@@ -1,0 +1,31 @@
+// exact-charts: the records a chart draws. Every string here is the app's
+// own (a series' name, a slice's label): the package has no words of its own.
+
+// One line, area or bar series. `values` are in x order, one per x label;
+// `tint` is a colour role or token (`-exact-system-blue`, `var(--brand)`),
+// or "" for the package's palette slot at the series' place.
+shape ChartSeries
+  name: string
+  values: number[]
+  tint: string
+
+// One slice of a pie or donut. `value` is its size; `tint` as a series'.
+shape ChartSlice
+  label: string
+  value: number
+  tint: string
+
+// How the value axis is ranged and its numbers written.
+// `format` is a `formatNumber` style ("decimal", "compact", "percent"), and
+// `digits` its fraction digits; `unit` follows every number (" kW", "%").
+// `min` and `max` pin an end (none: a nice end from the data). `ticks`, when
+// it has two or more, are the axis' gridlines, evenly spaced, and
+// `tickLabels` (same length, or empty) the app's own text for them.
+shape ChartAxis
+  format: string
+  digits: number
+  unit: string
+  min: option<number>
+  max: option<number>
+  ticks: number[]
+  tickLabels: string[]

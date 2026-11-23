@@ -1,0 +1,68 @@
+// exact-charts: pie and donut charts. Slices run clockwise from the top in
+// the order given, a hairline of the page's background between them. The
+// legend beside the chart lists each slice with its value and share and is
+// where a person (or a screen reader) picks one; a picked slice stays full
+// and the rest fade, and a donut's centre names it.
+
+use ChartSlice, ChartAxis from "./shapes.contract"
+use labelAt, tintOf, slicePath from "./scale.contract"
+use chartValue from "./format.contract"
+use ChartViewport, ChartEmpty, ChartLoading, chartReveal from "./parts.contract"
+
+fn sliceTotal(slices: ChartSlice[]): number = sum(slices.map(s => max(0, s.value)))
+fn sliceStart(slices: ChartSlice[], j: number): number = sum(slices.slice(0, j).map(s => max(0, s.value))) / max(sliceTotal(slices), 0.000001)
+fn sliceShare(slices: ChartSlice[], j: number): number = sliceStart(slices, j + 1) - sliceStart(slices, j)
+fn sliceAt(slices: ChartSlice[], j: number): string = match slices.at(j) { case some(s) => s.label, case none => "" }
+fn sliceValueAt(slices: ChartSlice[], j: number): number = match slices.at(j) { case some(s) => s.value, case none => 0 }
+
+// A pie (`donut` false) or donut. `centerTitle` and `centerValue` are the
+// donut's centre with nothing picked (a total and its name); a picked
+// slice's label and value replace them. `size` is the chart's width and
+// height. `pick` hears the slice's index, or -1 when it is picked again.
+component PieChart
+  props
+    id: string
+    slices: ChartSlice[]
+    axis: ChartAxis
+    donut: bool
+    centerTitle: string
+    centerValue: string
+    label: string
+    emptyText: string
+    loading: bool
+    size: number
+    pick: action
+  resource screen = exactViewport() as shape ChartViewport
+  state chosen = -1
+  derive still = screen.prefersReducedMotion
+  derive picked = chosen < slices.length ? chosen : -1
+  derive inner = donut ? 58 : 0
+  action tapSlice(j: number)
+    let next = chosen == j ? -1 : j
+    chosen = next
+    pick(next)
+  view
+    if loading
+      ChartLoading(id=id, label=label, height=size, still=still)
+    else if sliceTotal(slices) <= 0
+      ChartEmpty(id=id, text=emptyText, height=size)
+    else
+      row flex-wrap="wrap" align-items="center" gap=20 testId=id
+        view position="relative" width=size height=size flex-shrink=0 role="img" aria-label=label testId=`${id}-plot`
+          svg width="100%" height="100%" viewBox="0 0 200 200" aria-hidden=true
+            g animation=(still ? "none" : "chartReveal 500ms ease-out both")
+              for s, j in slices key=s.label
+                if s.value > 0
+                  path d=slicePath(sliceStart(slices, j), sliceStart(slices, j + 1), 96, inner) fill=tintOf(s.tint, j) stroke="-exact-background" stroke-width=(slices.length > 1 ? 2 : 0) stroke-linejoin="round" opacity=(picked < 0 or picked == j ? 1 : 0.35) transition=(still ? "none" : "opacity 150ms ease")
+          if donut
+            column position="absolute" inset=0 align-items="center" justify-content="center" padding=`${size / 5}px` pointer-events="none" aria-hidden=true
+              text (picked >= 0 ? chartValue(sliceValueAt(slices, picked), axis) : centerValue) font="-exact-headline" color="-exact-label" font-variant-numeric="tabular-nums" text-align="center" testId=`${id}-center`
+              text (picked >= 0 ? sliceAt(slices, picked) : centerTitle) font="-exact-caption1" color="-exact-secondary-label" text-align="center"
+        column flex="1 1 12rem" min-width=0 gap=2
+          for s, j in slices key=s.label
+            row flex-wrap="wrap" column-gap=8 row-gap=2 align-items="center" padding="6px 8px" min-height=36 border-radius=8 background-color=(picked == j ? "-exact-secondary-fill" : "transparent") press=tapSlice(j) role="button" aria-label=`${s.label}, ${chartValue(s.value, axis)}, ${formatNumber(sliceShare(slices, j), "percent")}` aria-selected=(picked == j) testId=`${id}-slice-${j}`
+              view width=10 height=10 border-radius=3 flex-shrink=0 background-color=tintOf(s.tint, j)
+              text s.label flex="1 1 5rem" min-width=0 font="-exact-footnote" color="-exact-label"
+              row gap=8 align-items="baseline"
+                text chartValue(s.value, axis) font="-exact-footnote" color="-exact-secondary-label" font-variant-numeric="tabular-nums" white-space="nowrap"
+                text formatNumber(sliceShare(slices, j), "percent") min-width=36 text-align="end" font="-exact-footnote" font-weight=600 color="-exact-label" font-variant-numeric="tabular-nums" white-space="nowrap"

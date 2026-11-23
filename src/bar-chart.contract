@@ -1,0 +1,63 @@
+// exact-charts: bar charts, grouped side by side or stacked, from zero, over
+// one band per x label. A tapped band is selected: its bars stay full and the
+// rest fade, and the readout above the plot names its values. Bars rise in
+// and move to new values, both still under reduced motion.
+
+use ChartSeries, ChartAxis from "./shapes.contract"
+use axisTicks, listMin, listMax, seriesValues, seriesLength, stackTotals, stackBelow, hasData, labelAt, tintOf, yAt, bandAt, baseOf, barLeft, barWidth, barTop, barHeight, labelRoom from "./scale.contract"
+use pointText from "./format.contract"
+use ChartViewport, ChartYLabels, ChartXLabels, ChartLegend, ChartReadout, ChartEmpty, ChartLoading, chartReveal from "./parts.contract"
+
+// A bar chart. `stacked` stacks the series at each x (values at or above
+// zero); otherwise they stand side by side. `pick` hears the tapped band's
+// index, or -1 when the same band is tapped again.
+component BarChart
+  props
+    id: string
+    series: ChartSeries[]
+    xLabels: string[]
+    axis: ChartAxis
+    stacked: bool
+    label: string
+    emptyText: string
+    loading: bool
+    height: number
+    pick: action
+  resource screen = exactViewport() as shape ChartViewport
+  state chosen = -1
+  derive still = screen.prefersReducedMotion
+  derive ticks = axisTicks((stacked ? stackTotals(series) : seriesValues(series)), axis, true, 4)
+  derive lo = listMin(ticks)
+  derive hi = listMax(ticks)
+  derive n = seriesLength(series)
+  derive k = series.length
+  derive picked = chosen < n ? chosen : -1
+  action tapBand(i: number)
+    let next = chosen == i ? -1 : i
+    chosen = next
+    pick(next)
+  view
+    if loading
+      ChartLoading(id=id, label=label, height=height, still=still)
+    else if not hasData(series)
+      ChartEmpty(id=id, text=emptyText, height=height)
+    else
+      column gap=8 testId=id
+        ChartReadout(series=series, title=labelAt(xLabels, (picked >= 0 ? picked : n - 1)), index=(picked >= 0 ? picked : n - 1), axis=axis)
+        row gap=8 padding-top=8
+          ChartYLabels(ticks=ticks, axis=axis, height=height)
+          column flex=1 min-width=0 gap=4
+            view position="relative" height=height role="group" aria-label=label testId=`${id}-plot`
+              svg width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="none" overflow="visible" aria-hidden=true
+                for t in ticks key=`${t}`
+                  line x1=0 x2=1000 y1=yAt(t, lo, hi) y2=yAt(t, lo, hi) stroke=(t == 0 ? "-exact-tertiary-label" : "-exact-separator") stroke-width=1 vector-effect="non-scaling-stroke"
+                g animation=(still ? "none" : "chartReveal 400ms ease-out both")
+                  for s, j in series key=s.name
+                    // exact-accept lower-key-position
+                    for v, i in s.values key=`${i}`
+                      rect x=barLeft(i, j, n, k, stacked) width=barWidth(n, k, stacked) y=(stacked ? barTop(v, stackBelow(series, j, i), lo, hi) : barTop(v, 0, lo, hi)) height=(stacked ? barHeight(v, stackBelow(series, j, i), (j > 0 ? 6 : 0), lo, hi) : barHeight(v, 0, 0, lo, hi)) fill=tintOf(s.tint, j) opacity=(picked < 0 or picked == i ? 1 : 0.35) transition=(still ? "none" : "y 350ms ease, height 350ms ease, opacity 150ms ease")
+              for i in range(n) key=`${i}`
+                view position="absolute" top=0 bottom=0 left=`${bandAt(i, n) / 10}%` width=`${100 / n}%` press=tapBand(i) role="button" aria-label=pointText(series, xLabels, i, axis) aria-selected=(picked == i) testId=`${id}-band-${i}`
+            ChartXLabels(labels=xLabels, count=n, most=labelRoom(screen.width, xLabels, 12), bands=true)
+        if series.length > 1
+          ChartLegend(series=series)

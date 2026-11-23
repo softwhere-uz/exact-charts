@@ -1,0 +1,23 @@
+{
+  "host": {
+    "web": {},
+    "android": {},
+    "linux": {}
+  },
+  "deploy": {
+    "store": {
+      "web": "0",
+      "linux": "0"
+    }
+  },
+  "$schema": ".exact/checkout/scripts/app.schema.json",
+  "name": "ExactChartsExample",
+  "short_name": "ExactChartsExample",
+  "id": "uz.softwhere.exactchartsexample",
+  "start_url": "/",
+  "display": "standalone",
+  "app": {
+    "id": "uz.softwhere.exactchartsexample",
+    "name": "ExactChartsExample"
+  }
+}

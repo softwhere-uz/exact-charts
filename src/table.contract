@@ -1,0 +1,36 @@
+// exact-charts: the same data as a table, a chart's accessible twin (and a
+// way to read exact values). A row per x label, a column per series.
+
+use ChartSeries, ChartAxis from "./shapes.contract"
+use labelAt, valueAt, seriesLength from "./scale.contract"
+use chartValue from "./format.contract"
+
+// `caption` names the table (the chart's label) and `xTitle` heads the
+// x labels' column ("Day").
+component ChartTable
+  props
+    id: string
+    series: ChartSeries[]
+    xLabels: string[]
+    axis: ChartAxis
+    caption: string
+    xTitle: string
+  view
+    table testId=id width="100%"
+      caption
+        text caption font="-exact-footnote" color="-exact-secondary-label" text-align="start"
+      thead
+        tr
+          th scope="col" text-align="start"
+            text xTitle font="-exact-footnote" font-weight=600
+          for s, j in series key=s.name
+            th scope="col" text-align="end"
+              text s.name font="-exact-footnote" font-weight=600
+      tbody
+        for i in range(seriesLength(series)) key=`${i}`
+          tr
+            th scope="row" text-align="start"
+              text labelAt(xLabels, i) font="-exact-footnote" font-weight=400
+            for s, j in series key=s.name
+              td text-align="end"
+                text (i < s.values.length ? chartValue(valueAt(s.values, i), axis) : "") font="-exact-footnote" font-variant-numeric="tabular-nums"

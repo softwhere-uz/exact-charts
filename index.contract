@@ -1,0 +1,15 @@
+// exact-charts: charts for Expo Exact in Contract alone (SVG and layout), so
+// every host draws them with no native code: line, area, grouped or
+// stacked bars, pie and donut, a sparkline and a small bar strip, with a
+// table view of the same data. The data helpers (LTTB downsampling, nice
+// ticks, stacking) are `exact-charts/data`, for app.ts.
+
+use ChartSeries, ChartSlice, ChartAxis from "./src/shapes.contract"
+use niceTicks, chartTint, chartPalette from "./src/scale.contract"
+use valueAxis, rangedAxis, labelledAxis, series, chartValue from "./src/format.contract"
+use ChartLegend, ChartEmpty, ChartLoading from "./src/parts.contract"
+use LineChart, AreaChart from "./src/line-chart.contract"
+use BarChart from "./src/bar-chart.contract"
+use PieChart from "./src/pie-chart.contract"
+use Sparkline, Bars from "./src/sparkline.contract"
+use ChartTable from "./src/table.contract"

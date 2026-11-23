@@ -1,0 +1,71 @@
+// The example's tests: what each chart draws from app.ts, and what a tap,
+// a switch and the loading and empty states do.
+
+test "the week's line chart draws both series, nice ticks and a readout"
+  clock data
+  expect tree has "line"
+  expect tree has "line-point-6"
+  expect text "line-picked" == "Tap a day"
+  tap "line-point-3"
+  expect text "line-picked" == "Picked day 4"
+  expect state linePick == 3
+  tap "line-point-3"
+  expect state linePick == -1
+  expect text "line-picked" == "Tap a day"
+
+// A phone's width: at most 12 touch bands (24 from 640 points). The APK runs at
+// the phone's own size, so Android skips this one.
+test "a long series is cut to 120 points by LTTB, still pickable"
+  size 390x844
+  clock data
+  expect state history.raw == 5000
+  expect state history.drawn == 120
+  expect text "area-count" == "5,000 readings drawn as 120 points (LTTB)"
+  expect tree has "area-point-11"
+  expect tree missing "area-point-12"
+  tap "area-point-0"
+  expect state areaPick == 5
+
+test "bars pick a band and stack on the switch"
+  clock data
+  tap "bar-band-5"
+  expect text "bar-picked" == "Picked bar 6"
+  tap "stacked"
+  expect state stacked == true
+  expect tree has "bar-band-6"
+
+test "a slice picked from the legend names itself in the donut's centre"
+  clock data
+  expect text "pie-center" == "96"
+  tap "pie-slice-1"
+  expect text "pie-center" == "31"
+  expect state piePick == 1
+  tap "pie-slice-0"
+  expect text "pie-center" == "46"
+  tap "pie-slice-0"
+  expect state piePick == -1
+  expect text "pie-center" == "96"
+
+test "loading shows each chart's placeholder, then its data again"
+  clock data
+  tap "loading"
+  expect tree has "line-loading"
+  expect tree has "bar-loading"
+  expect tree has "pie-loading"
+  expect tree missing "line"
+  tap "loading"
+  expect tree has "line"
+
+test "no data shows the app's empty text"
+  clock data
+  tap "blank"
+  expect text "line-empty" == "No readings this week."
+  expect text "bar-empty" == "No sessions yet."
+  expect text "pie-empty" == "No ports listed."
+
+test "the small bars, sparklines and table draw from the data"
+  clock data
+  expect tree has "occupancy-bar-18"
+  expect tree has "station-c1"
+  expect tree has "table"
+  expect tree has "rtl-bar"

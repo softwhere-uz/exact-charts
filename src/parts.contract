@@ -1,0 +1,118 @@
+// exact-charts: the pieces every chart shares: the value axis' labels, the
+// x labels, a legend, the empty and loading states and the readout shown for
+// a selected point. Text wears the platform's text roles, never a series'
+// colour; the swatch beside it carries the series.
+
+use ChartSeries, ChartAxis from "./shapes.contract"
+use labelAt, valueAt, tintOf, xAt, bandAt, showsLabel from "./scale.contract"
+use tickText, chartValue from "./format.contract"
+
+// What a chart reads of the screen: reduced motion, and the width that
+// decides how many x labels fit.
+shape ChartViewport
+  prefersReducedMotion: bool
+  width: number
+
+keyframes chartReveal
+  from opacity=0
+keyframes chartGrow
+  from translate="0px 100%"
+keyframes chartBreathe
+  50% opacity=0.45
+
+// Axis labels are capped at 14 points (at the largest text sizes as well),
+// as a calendar caps its day cells: each must sit on its gridline.
+//
+// The value axis' labels, top to bottom, each centred on its gridline: the
+// column overhangs the plot by half a line above and below, and its labels
+// are spread evenly (the ticks are evenly spaced). It sits at the inline
+// start, so right to left it is on the right.
+component ChartYLabels
+  props
+    ticks: number[]
+    axis: ChartAxis
+    height: number
+  view
+    column height=`${height + 18}px` margin-top=-9 justify-content="space-between" align-self="flex-start" flex-shrink=0 aria-hidden=true
+      for k in sortBy(range(ticks.length), k => k, "desc") key=`${k}`
+        text tickText(axis, ticks, k) font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" font-variant-numeric="tabular-nums" text-align="end" white-space="nowrap"
+
+// The x labels under a line or area plot, at their points: the first starts
+// at the plot's left, the last ends at its right, the rest are centred. At
+// most `most` show. The plot is not mirrored right to left (a time axis runs
+// left to right, as Apple's and Android's charts draw it), so these are
+// placed by `left`.
+component ChartXLabels
+  props
+    labels: string[]
+    count: number
+    most: number
+    bands: bool
+  view
+    view position="relative" height=20 overflow="hidden" aria-hidden=true
+      for i in range(count) key=`${i}`
+        if showsLabel(i, count, most) and labelAt(labels, i) != ""
+          if bands
+            text labelAt(labels, i) position="absolute" top=0 left=`${(bandAt(i, count) + 500 / count) / 10}%` translate="-50% 0" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
+          else if i == 0 and count > 1
+            text labelAt(labels, i) position="absolute" top=0 left="0%" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
+          else if i == count - 1 and count > 1
+            text labelAt(labels, i) position="absolute" top=0 right="0%" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
+          else
+            text labelAt(labels, i) position="absolute" top=0 left=`${xAt(i, count) / 10}%` translate="-50% 0" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
+
+// A legend: a swatch and the series' name each, wrapping. A chart shows it
+// for two series or more (one series is named by the chart's label).
+component ChartLegend
+  props
+    series: ChartSeries[]
+  view
+    row flex-wrap="wrap" column-gap=16 row-gap=4 aria-hidden=true
+      for s, j in series key=s.name
+        row gap=6 align-items="center"
+          view width=10 height=10 border-radius=3 background-color=tintOf(s.tint, j)
+          text s.name font="-exact-footnote" color="-exact-secondary-label"
+
+// The readout over the plot: the selected point's x label, then each
+// series' swatch, name and value; with nothing selected, the last point's.
+// It keeps its height either way, so choosing a point moves nothing, and a
+// finger on the plot never covers it.
+component ChartReadout
+  props
+    series: ChartSeries[]
+    title: string
+    index: number
+    axis: ChartAxis
+  view
+    row flex-wrap="wrap" align-items="baseline" column-gap=12 row-gap=2 min-height=20 aria-hidden=true
+      if title != ""
+        text title font="-exact-footnote" color="-exact-secondary-label" white-space="nowrap"
+      for s, j in series key=s.name
+        if index >= 0 and index < s.values.length
+          row gap=6 align-items="center"
+            view width=8 height=8 border-radius="50%" background-color=tintOf(s.tint, j)
+            if series.length > 1
+              text s.name font="-exact-footnote" color="-exact-secondary-label" white-space="nowrap"
+            text chartValue(valueAt(s.values, index), axis) font="-exact-footnote" font-weight=600 color="-exact-label" font-variant-numeric="tabular-nums" white-space="nowrap"
+
+// The app's text where the chart would be, in the chart's own height.
+component ChartEmpty
+  props
+    id: string
+    text: string
+    height: number
+  view
+    column testId=`${id}-empty` height=height align-items="center" justify-content="center" padding=16 border-radius=12 background-color="-exact-secondary-fill"
+      text text font="-exact-footnote" color="-exact-secondary-label" text-align="center"
+
+// A pulsing placeholder in the chart's height while its data loads, with the
+// platform's spinner named by the chart's label. Still under reduced motion.
+component ChartLoading
+  props
+    id: string
+    label: string
+    height: number
+    still: bool
+  view
+    column testId=`${id}-loading` aria-busy=true height=height align-items="center" justify-content="center" border-radius=12 background-color="-exact-secondary-fill" animation=(still ? "none" : "chartBreathe 1.6s ease-in-out infinite")
+      progress aria-label=label

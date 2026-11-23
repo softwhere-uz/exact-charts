@@ -1,0 +1,29 @@
+// exact-charts: writing values. Numbers go through the platform's
+// `formatNumber` in the person's locale; every word is the app's.
+
+use ChartSeries, ChartAxis from "./shapes.contract"
+use labelAt, valueAt from "./scale.contract"
+
+// An axis in a `formatNumber` style with `digits` fraction digits and a unit
+// the app wrote (" kW", or "").
+fn valueAxis(format: string, digits: number, unit: string): ChartAxis = ChartAxis(format=format, digits=digits, unit=unit, min=none, max=none, ticks=[], tickLabels=[])
+// The same with pinned ends (a percentage axis from 0 to 1).
+fn rangedAxis(format: string, digits: number, unit: string, lo: number, hi: number): ChartAxis = ChartAxis(format=format, digits=digits, unit=unit, min=some(lo), max=some(hi), ticks=[], tickLabels=[])
+// The app's own ticks and their text (ticks from `niceTicks` in
+// exact-charts/data, labels from Intl in app.ts); values still use `format`.
+fn labelledAxis(format: string, digits: number, unit: string, ticks: number[], tickLabels: string[]): ChartAxis = ChartAxis(format=format, digits=digits, unit=unit, min=none, max=none, ticks=ticks, tickLabels=tickLabels)
+
+// A series or a slice with the palette's colour at its place.
+fn series(name: string, values: number[]): ChartSeries = ChartSeries(name=name, values=values, tint="")
+
+// `formatNumber` takes its style and digits as literals, so each pair is its
+// own call: `decimal` takes 0 to 3 digits; `compact` (1.2K) and `percent`
+// (26%) take the platform's.
+fn decimalIn(n: number, digits: number): string = digits >= 3 ? formatNumber(n, "decimal", 3) : (digits == 2 ? formatNumber(n, "decimal", 2) : (digits == 1 ? formatNumber(n, "decimal", 1) : formatNumber(n, "decimal", 0)))
+fn formatIn(n: number, format: string, digits: number): string = format == "compact" ? formatNumber(n, "compact") : (format == "percent" ? formatNumber(n, "percent") : decimalIn(n, digits))
+fn chartValue(n: number, axis: ChartAxis): string = `${formatIn(n, axis.format, axis.digits)}${axis.unit}`
+fn tickText(axis: ChartAxis, ticks: number[], k: number): string = axis.tickLabels.length == ticks.length ? labelAt(axis.tickLabels, k) : chartValue(valueAt(ticks, k), axis)
+
+// A point's spoken and shown description: its x label, then each series'
+// name and value ("Mon, Solar 12 kW, Wind 4 kW").
+fn pointText(series: ChartSeries[], xLabels: string[], i: number, axis: ChartAxis): string = [labelAt(xLabels, i)].concat(series.filter(s => i < s.values.length).map(s => `${s.name} ${chartValue(valueAt(s.values, i), axis)}`)).filter(t => t != "").join(", ")

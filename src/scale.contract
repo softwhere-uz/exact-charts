@@ -1,0 +1,105 @@
+// exact-charts: scales, ticks and geometry. Contract has no `pow` or `log`,
+// so a nice step is the first of a fixed 1, 2, 2.5, 5 table that fits.
+// Every plot is drawn in a 1000 by 1000 view box that stretches to its
+// box (`preserveAspectRatio="none"`, strokes `non-scaling-stroke`).
+
+use ChartSeries, ChartAxis from "./shapes.contract"
+
+fn chartSteps(): number[] = [0.000001, 0.000002, 0.0000025, 0.000005, 0.00001, 0.00002, 0.000025, 0.00005, 0.0001, 0.0002, 0.00025, 0.0005, 0.001, 0.002, 0.0025, 0.005, 0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000, 2000000, 2500000, 5000000, 10000000, 20000000, 25000000, 50000000, 100000000, 200000000, 250000000, 500000000, 1000000000, 2000000000, 2500000000, 5000000000, 10000000000, 20000000000, 25000000000, 50000000000, 100000000000, 200000000000, 250000000000, 500000000000, 1000000000000, 2000000000000, 2500000000000, 5000000000000, 10000000000000, 20000000000000, 25000000000000, 50000000000000, 100000000000000, 200000000000000, 250000000000000, 500000000000000, 1000000000000000]
+
+// The smallest step that splits `span` into at most `count` intervals.
+fn niceStep(span: number, count: number): number = match first(chartSteps().filter(s => span / s <= count)) { case some(v) => v, case none => 1000000000000000 }
+
+fn listMin(xs: number[]): number = match first(sortBy(xs, x => x)) { case some(v) => v, case none => 0 }
+fn listMax(xs: number[]): number = match first(sortBy(xs, x => x, "desc")) { case some(v) => v, case none => 0 }
+fn valueAt(xs: number[], i: number): number = match xs.at(i) { case some(v) => v, case none => 0 }
+fn labelAt(xs: string[], i: number): string = match xs.at(i) { case some(v) => v, case none => "" }
+fn absOf(n: number): number = max(n, -n)
+fn clampTo(n: number, lo: number, hi: number): number = max(lo, min(hi, n))
+
+// Every value of every series, and the longest series' length.
+fn seriesValues(series: ChartSeries[]): number[] = series.map(s => s.values).flat()
+fn seriesLength(series: ChartSeries[]): number = listMax(series.map(s => s.values.length))
+fn hasData(series: ChartSeries[]): bool = seriesValues(series).length > 0
+
+// Stacked totals at each x, and the sum of the series below `j` at `i`.
+fn stackTotals(series: ChartSeries[]): number[] = range(seriesLength(series)).map(i => sum(series.map(s => valueAt(s.values, i))))
+fn stackBelow(series: ChartSeries[], j: number, i: number): number = sum(series.slice(0, j).map(s => valueAt(s.values, i)))
+
+// The data's ends, with zero in them when `zero` (bars always), widened
+// around a flat line so it has a span.
+fn dataLo(values: number[], zero: bool): number = zero ? min(0, listMin(values)) : listMin(values)
+fn dataHi(values: number[], zero: bool): number = zero ? max(0, listMax(values)) : listMax(values)
+fn flatPad(v: number): number = v == 0 ? 1 : absOf(v) / 2
+fn padLo(lo: number, hi: number): number = hi > lo ? lo : lo - flatPad(lo)
+fn padHi(lo: number, hi: number): number = hi > lo ? hi : hi + flatPad(hi)
+
+fn ticksFrom(a: number, b: number, step: number): number[] = range(round((b - a) / step) + 1).map(i => a + i * step)
+fn niceTicksStep(lo: number, hi: number, step: number): number[] = ticksFrom(floor(lo / step) * step, ceil(hi / step) * step, step)
+// Nice ticks over [lo, hi]: about `count` intervals of a 1, 2, 2.5 or 5 step,
+// the first at or below `lo` and the last at or above `hi`.
+fn niceTicks(lo: number, hi: number, count: number): number[] = niceTicksStep(padLo(lo, hi), padHi(lo, hi), niceStep(padHi(lo, hi) - padLo(lo, hi), count))
+fn evenTicks(lo: number, hi: number, count: number): number[] = range(count + 1).map(i => lo + i * (hi - lo) / count)
+fn optionOr(o: option<number>, fallback: number): number = match o { case some(v) => v, case none => fallback }
+fn isPinned(axis: ChartAxis): bool = match axis.min { case some(v) => true, case none => match axis.max { case some(w) => true, case none => false } }
+fn pinnedTicks(lo: number, hi: number, count: number): number[] = hi > lo ? evenTicks(lo, hi, count) : evenTicks(padLo(lo, hi), padHi(lo, hi), count)
+
+// The value axis' ticks for these values: the app's, or even ones between
+// a pinned end and the data's, or nice ones. The axis spans first to last.
+fn axisTicks(values: number[], axis: ChartAxis, zero: bool, count: number): number[] = axis.ticks.length >= 2 ? axis.ticks : (isPinned(axis) ? pinnedTicks(optionOr(axis.min, dataLo(values, zero)), optionOr(axis.max, dataHi(values, zero)), count) : niceTicks(dataLo(values, zero), dataHi(values, zero), count))
+
+// View-box positions: y of a value, x of a line's point, a bar band's left.
+fn yAt(v: number, lo: number, hi: number): number = 1000 - (clampTo(v, lo, hi) - lo) / (hi - lo) * 1000
+fn xAt(i: number, n: number): number = n <= 1 ? 500 : i * 1000 / (n - 1)
+fn bandAt(i: number, n: number): number = i * 1000 / max(n, 1)
+fn baseOf(lo: number, hi: number): number = clampTo(0, lo, hi)
+
+// A line through `values` on an x axis of `n` points, and the same closed
+// down to the baseline (zero, or the nearer end) as an area.
+fn linePath(values: number[], n: number, lo: number, hi: number): string = values.map((v, i) => `${i == 0 ? "M" : "L"}${xAt(i, n)} ${yAt(v, lo, hi)}`).join(" ")
+fn areaPath(values: number[], n: number, lo: number, hi: number): string = `${linePath(values, n, lo, hi)} L${xAt(values.length - 1, n)} ${yAt(baseOf(lo, hi), lo, hi)} L${xAt(0, n)} ${yAt(baseOf(lo, hi), lo, hi)} Z`
+
+// Bars: a band per x; grouped bars share 72% of it side by side, a stack
+// takes 56% of it. A stacked segment above the first leaves a hairline gap.
+fn barLeft(i: number, j: number, n: number, k: number, stacked: bool): number = stacked ? bandAt(i, n) + 220 / max(n, 1) : bandAt(i, n) + 140 / max(n, 1) + j * 720 / max(n, 1) / max(k, 1) + 36 / max(n, 1) / max(k, 1)
+fn barWidth(n: number, k: number, stacked: bool): number = stacked ? 560 / max(n, 1) : 720 / max(n, 1) / max(k, 1) * 0.9
+fn barTop(v: number, below: number, lo: number, hi: number): number = min(yAt(below + v, lo, hi), yAt(below, lo, hi))
+fn barHeight(v: number, below: number, gap: number, lo: number, hi: number): number = max(0, absOf(yAt(below, lo, hi) - yAt(below + v, lo, hi)) - gap)
+
+// A pie's point at `turn` (0 at the top, clockwise) on radius `r` around
+// (100, 100), and a slice's path from turn a to b; `inner` > 0 is a donut.
+fn arcX(turn: number, r: number): number = 100 + r * sin(turn * 6.283185307179586)
+fn arcY(turn: number, r: number): number = 100 - r * cos(turn * 6.283185307179586)
+fn arcFlag(a: number, b: number): number = b - a > 0.5 ? 1 : 0
+fn ringPath(r: number, inner: number): string = inner > 0 ? `M100 ${100 - r} A${r} ${r} 0 1 1 100 ${100 + r} A${r} ${r} 0 1 1 100 ${100 - r} Z M100 ${100 - inner} A${inner} ${inner} 0 1 0 100 ${100 + inner} A${inner} ${inner} 0 1 0 100 ${100 - inner} Z` : `M100 ${100 - r} A${r} ${r} 0 1 1 100 ${100 + r} A${r} ${r} 0 1 1 100 ${100 - r} Z`
+fn wedgePath(a: number, b: number, r: number, inner: number): string = inner > 0 ? `M${arcX(a, r)} ${arcY(a, r)} A${r} ${r} 0 ${arcFlag(a, b)} 1 ${arcX(b, r)} ${arcY(b, r)} L${arcX(b, inner)} ${arcY(b, inner)} A${inner} ${inner} 0 ${arcFlag(a, b)} 0 ${arcX(a, inner)} ${arcY(a, inner)} Z` : `M100 100 L${arcX(a, r)} ${arcY(a, r)} A${r} ${r} 0 ${arcFlag(a, b)} 1 ${arcX(b, r)} ${arcY(b, r)} Z`
+fn slicePath(a: number, b: number, r: number, inner: number): string = b - a >= 0.9999 ? ringPath(r, inner) : wedgePath(a, b, r, inner)
+
+// A point's touch band, as percentages of the plot's width: halfway to each
+// neighbour, clamped to the plot.
+fn hitLeft(i: number, n: number): number = n <= 1 ? 0 : max(0, (i - 0.5) / (n - 1)) * 100
+fn hitWidth(i: number, n: number): number = n <= 1 ? 100 : min(1, (i + 0.5) / (n - 1)) * 100 - hitLeft(i, n)
+
+// A dense series gets fewer touch bands than points, each at least about
+// 24 points wide: band `b` of `bands` covers an equal slice of the plot and
+// selects the point at its middle.
+fn touchBands(n: number, most: number): number = min(n, most)
+fn bandPoint(b: number, bands: number, n: number): number = bands >= n ? b : round((b + 0.5) / bands * (n - 1))
+fn touchLeft(b: number, bands: number, n: number): number = bands >= n ? hitLeft(b, n) : b * 100 / bands
+fn touchWidth(b: number, bands: number, n: number): number = bands >= n ? hitWidth(b, n) : 100 / bands
+
+// Which x labels show: every `stride`-th, so at most `most` of `n` do.
+fn labelStride(n: number, most: number): number = max(1, ceil(n / max(most, 1)))
+// How many x labels of this text fit a plot about `width` points wide (the
+// screen's, less the value axis, up to a 45rem column) at the 14-point cap,
+// about 7 points a character with a gap between.
+fn longestLabel(labels: string[]): number = listMax(labels.map(t => t.length))
+fn labelRoom(width: number, labels: string[], most: number): number = max(2, min(most, floor((min(width, 720) - 96) / (longestLabel(labels) * 7 + 24))))
+fn showsLabel(i: number, n: number, most: number): bool = i % labelStride(n, most) == 0
+
+// The palette: platform roles that follow light and dark, in a fixed order
+// (blue, orange, purple, green, pink, indigo; validated for a normal-vision
+// floor; legends and tooltips carry identity besides colour).
+fn chartPalette(): string[] = ["-exact-system-blue", "-exact-system-orange", "-exact-system-purple", "-exact-system-green", "-exact-system-pink", "-exact-system-indigo"]
+fn chartTint(i: number): string = labelAt(chartPalette(), i % 6)
+fn tintOf(tint: string, i: number): string = tint == "" ? chartTint(i) : tint
