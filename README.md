@@ -174,7 +174,7 @@ These are pure functions with no imports and no globals, so Exact's data runtime
 | --- | --- |
 | `lttbIndices(values, threshold, xs?)` | Largest-Triangle-Three-Buckets: the indices of at most `threshold` points that keep the series' shape. It always keeps the first and last points and skips values that are not finite. |
 | `lttb(values, threshold, xs?)` | `{ indices, values }`. |
-| `downsampleSeries(series, labels, threshold)` | Downsamples series that share x labels to the union of each series' LTTB points, so they stay aligned. Returns `{ series, labels, indices }`. |
+| `downsampleSeries(series, labels, threshold)` | Downsamples series that share x labels to the union of each series' LTTB points, so they stay aligned. An x where any series has a value that is not finite is left out. Returns `{ series, labels, indices }`. |
 | `niceTicks(min, max, count = 4)` | `{ min, max, step, ticks }`, using the same rule as the components. |
 | `axisLabels(values, format, { count, zero })` | `{ ticks, tickLabels }` for `labelledAxis`, with each label written by your `format` (an `Intl.NumberFormat`, for example). |
 | `stack(values)` | Each series' running totals at each x. |
@@ -194,6 +194,7 @@ return { series: cut.series, labels: cut.labels, ticks: axis.ticks, tickLabels: 
 - **Palette.** In order: blue, orange, purple, green, pink and indigo, all platform roles. On iOS's light values this order passes the dataviz validator's lightness, chroma and normal-vision checks. Two pairs fall in its 6 to 8 colour-vision-deficiency band, which is allowed only with a second cue, so identity never depends on colour alone: the legend, the readout's names and each touch band's label carry it. Colour follows the series' position, so keep a series in the same position when the set changes, or give it a fixed `tint`.
 - **Plot geometry.** Each plot is a 1000 by 1000 SVG view box stretched to its box (`preserveAspectRatio="none"`), with `vector-effect="non-scaling-stroke"` so lines stay 2 points wide at any size. Dots and labels are laid-out boxes, not SVG, so they keep their shape.
 - **Contract limits.** Contract has no `pow`, `log` or `abs`, so a nice step is the first entry of a fixed table (from 0.000001 to 10^15) that fits. `formatNumber` takes its style and digits as literals, so each combination is a separate call, and currency is not offered: write currency labels in `app.ts`.
+- **Even spacing.** Points are evenly spaced along x, after downsampling too: LTTB keeps one point from each equal bucket, so a single series shifts by less than a bucket. With several downsampled series the spacing is only approximate.
 - **No mirroring.** The plot does not mirror right to left (see Features).
 
 ## Example

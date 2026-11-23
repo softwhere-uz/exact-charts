@@ -83,8 +83,9 @@ export function lttb(values, threshold, xs) {
 /**
  * Downsamples series that share x labels (a LineChart's `series` and
  * `xLabels`) to the union of each series' LTTB points, so every series
- * keeps its own peaks and all stay aligned. The result has at most
- * `threshold` points per series in the union (`threshold` for one series).
+ * keeps its own peaks and all stay aligned. An x where any series has a
+ * non-finite value is left out, and so is its label. Each series is given an
+ * equal part of `threshold` (3 points at least).
  * @param {{ name: string, values: number[], tint: string }[]} series
  * @param {string[]} labels
  * @param {number} threshold
@@ -92,15 +93,16 @@ export function lttb(values, threshold, xs) {
  */
 export function downsampleSeries(series, labels, threshold) {
   if (!Array.isArray(series)) throw new TypeError('downsampleSeries: series must be an array');
-  const length = Math.max(0, ...series.map((s) => s.values.length));
   const each = Math.max(3, Math.floor(threshold / Math.max(series.length, 1)));
   const union = new Set();
   for (const s of series) for (const i of lttbIndices(s.values, series.length > 1 ? each : threshold)) union.add(i);
-  const indices = [...union].filter((i) => i < length).sort((p, q) => p - q);
+  const indices = [...union]
+    .filter((i) => series.every((s) => i >= s.values.length || isNumber(s.values[i])))
+    .sort((p, q) => p - q);
   return {
     indices,
     labels: indices.map((i) => labels[i] ?? ''),
-    series: series.map((s) => ({ ...s, values: indices.filter((i) => i < s.values.length && isNumber(s.values[i])).map((i) => s.values[i]) })),
+    series: series.map((s) => ({ ...s, values: indices.filter((i) => i < s.values.length).map((i) => s.values[i]) })),
   };
 }
 
@@ -165,8 +167,8 @@ export function niceTicks(min, max, count = 4) {
 export function axisLabels(values, format, { count = 4, zero = false } = {}) {
   if (typeof format !== 'function') throw new TypeError('axisLabels: format must be a function');
   const finite = values.filter(isNumber);
-  const lo = finite.length ? Math.min(...finite) : 0;
-  const hi = finite.length ? Math.max(...finite) : 1;
+  const lo = finite.length ? finite.reduce((a, b) => Math.min(a, b)) : 0;
+  const hi = finite.length ? finite.reduce((a, b) => Math.max(a, b)) : 1;
   const { ticks } = niceTicks(zero ? Math.min(0, lo) : lo, zero ? Math.max(0, hi) : hi, count);
   return { ticks, tickLabels: ticks.map((t) => format(t)) };
 }

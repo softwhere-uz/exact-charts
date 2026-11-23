@@ -104,3 +104,13 @@ describe('stack and bucketMeans', () => {
     expect(bucketMeans([1, NaN, 5], 3)).toEqual([1, 0, 5]);
   });
 });
+
+test('downsampleSeries keeps series aligned around a gap', () => {
+  const cut = downsampleSeries([{ name: 'a', values: [1, NaN, 3, 4], tint: '' }, { name: 'b', values: [5, 6, 7, 8], tint: '' }], ['w', 'x', 'y', 'z'], 20);
+  expect(cut.labels).toEqual(['w', 'y', 'z']);
+  expect(cut.series.map((s) => s.values)).toEqual([[1, 3, 4], [5, 7, 8]]);
+});
+
+test('axisLabels takes a very long series', () => {
+  expect(axisLabels(new Array(300000).fill(7), String, { zero: true }).ticks[0]).toBe(0);
+});

@@ -1,7 +1,7 @@
 // exact-charts: line and area charts. A plot of one or more series over
 // shared x labels, nice value ticks with gridlines, a legend for two series
-// or more, and a readout for the point a person taps. The plot fades in and
-// its lines move to new values, both still under reduced motion.
+// or more, and a readout for the point a person taps. The plot fades
+// in, still under reduced motion.
 
 use ChartSeries, ChartAxis from "./shapes.contract"
 use axisTicks, listMin, listMax, seriesValues, seriesLength, hasData, labelAt, valueAt, tintOf, yAt, xAt, linePath, areaPath, touchBands, bandPoint, touchLeft, touchWidth, labelRoom from "./scale.contract"
