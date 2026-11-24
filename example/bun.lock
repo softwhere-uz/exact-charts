@@ -10,6 +10,6 @@
     },
   },
   "packages": {
-    "exact-charts": ["exact-charts@vendor/exact-charts-0.1.0.tgz", {}, "sha512-kG40zwS+Lzf2JzkXhrOB7B+T6KEQunfmab1dX0SxsAwWCiKiI1GExiKhrh0uJiVcwoff2+hjzpn9HTnu1YVUNA=="],
+    "exact-charts": ["exact-charts@vendor/exact-charts-0.1.0.tgz", {}, "sha512-Z2Dby/kWfsjzP9Nh+oh67UAm3c3toV/Fpp8KVeB+5Tu0sehS6pWAzWf20JTWXkE/+AKpmk81n9BIh9bs285g2Q=="],
   }
 }

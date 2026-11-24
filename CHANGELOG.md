@@ -21,14 +21,14 @@ All notable changes to this package are recorded here. The format follows
 - `ChartSeries`, `ChartSlice` and `ChartAxis` records, with the constructors `series`, `valueAxis`,
   `rangedAxis` and `labelledAxis`, plus `chartValue`, `niceTicks`, `chartTint` and `chartPalette`.
 - Selection on tap. Each chart sends the index to its `pick` action, or `-1` when the same point is tapped again. A
-  dense series has at most 12 touch bands on a phone (24 at 640 points and wider), each at least 24 points wide.
+  dense series has at most 12 touch bands on a phone (24 at 640 points and wider).
 - Motion: plots fade in, bars change height smoothly, and the `Bars` strip rises bar by bar. All
   of it stops under reduced motion.
 - Loading (a placeholder with the platform's spinner) and empty (your own text) states, each in the chart's height.
-- Accessibility: every touch band is a labelled button that marks its selected state. `Sparkline` and `Bars` are one
+- Accessibility: every touch band is a labelled button that says whether it is pressed. `Sparkline` and `Bars` are one
   labelled image each. Axis labels are capped at 14 points at the largest text sizes.
 - Light and dark through platform colour roles, with a fixed six-colour palette order.
 - Right to left: the value axis, legend, readout and `Bars` follow the writing direction. Plots are not mirrored.
 - `exact-charts/data` for `app.ts`: `lttbIndices`, `lttb`, `downsampleSeries`, `niceTicks`, `niceNumber`,
   `axisLabels`, `stack`, `bucketMeans` and `pick`, with types and unit tests.
-- An example app (`example/`) that shows every component, fed by its `app.ts`, with seven Contract tests.
+- An example app (`example/`) that shows every component, fed by its `app.ts`, with eight Contract tests.

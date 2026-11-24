@@ -2,7 +2,7 @@
 // app.ts (dates and numbers written there with Intl, 5,000 points cut to
 // 120 by LTTB), with switches for stacked bars, a donut, the loading and
 // empty states, and a right-to-left section.
-use LineChart, AreaChart, BarChart, PieChart, Sparkline, Bars, ChartTable, ChartSeries, ChartSlice, valueAxis, rangedAxis, labelledAxis from "exact-charts"
+use LineChart, AreaChart, BarChart, PieChart, Sparkline, Bars, ChartTable, ChartSeries, ChartSlice, valueAxis, rangedAxis, labelledAxis, series from "exact-charts"
 
 shape Week
   series: ChartSeries[]
@@ -48,6 +48,7 @@ component Example
   state blank = false
   state linePick = -1
   state areaPick = -1
+  state singlePick = -1
   state barPick = -1
   state piePick = -1
   action setStacked(on: bool)
@@ -62,6 +63,8 @@ component Example
     linePick = i
   action pickArea(i: number)
     areaPick = i
+  action pickSingle(i: number)
+    singlePick = i
   action pickBar(i: number)
     barPick = i
   action pickPie(i: number)
@@ -97,6 +100,10 @@ component Example
                 text "Meter, last 5,000 readings" role="heading" aria-level=2 font="-exact-headline"
                 AreaChart(id="area", series=(blank ? [] : history.series), xLabels=history.labels, axis=labelledAxis("decimal", 1, " kW", history.ticks, history.tickLabels), label="Meter power over the last 5,000 readings", emptyText="No readings yet.", loading=(loading or not current(history)), height=160, pick=pickArea)
                 text `${formatNumber(history.raw, "decimal", 0)} readings drawn as ${history.drawn} ${history.drawn == 1 ? "point" : "points"} (LTTB)` font="-exact-footnote" color="-exact-secondary-label" testId="area-count"
+
+              section display="flex" flex-direction="column" gap=8
+                text "A single reading" role="heading" aria-level=2 font="-exact-headline"
+                AreaChart(id="single", series=[series("Meter", [7]), series("Spare", [])], xLabels=["Mon"], axis=valueAxis("decimal", 0, " kW"), label="One reading", emptyText="No readings yet.", loading=false, height=100, pick=pickSingle)
 
               section display="flex" flex-direction="column" gap=8
                 text "Sessions by day" role="heading" aria-level=2 font="-exact-headline"

@@ -60,7 +60,7 @@ component PieChart
               text (picked >= 0 ? sliceAt(slices, picked) : centerTitle) font="-exact-caption1" color="-exact-secondary-label" text-align="center"
         column flex="1 1 12rem" min-width=0 gap=2
           for s, j in slices key=s.label
-            row flex-wrap="wrap" column-gap=8 row-gap=2 align-items="center" padding="6px 8px" min-height=44 border-radius=8 background-color=(picked == j ? "-exact-secondary-fill" : "transparent") press=tapSlice(j) role="button" aria-label=`${s.label}, ${chartValue(s.value, axis)}, ${formatNumber(sliceShare(slices, j), "percent")}` aria-selected=(picked == j) testId=`${id}-slice-${j}`
+            row flex-wrap="wrap" column-gap=8 row-gap=2 align-items="center" padding="6px 8px" min-height=44 border-radius=8 background-color=(picked == j ? "-exact-secondary-fill" : "transparent") press=tapSlice(j) role="button" aria-label=`${s.label}, ${chartValue(s.value, axis)}, ${formatNumber(sliceShare(slices, j), "percent")}` aria-pressed=(picked == j) testId=`${id}-slice-${j}`
               view width=10 height=10 border-radius=3 flex-shrink=0 background-color=tintOf(s.tint, j)
               text s.label flex="1 1 5rem" min-width=0 font="-exact-footnote" color="-exact-label"
               row gap=8 align-items="baseline"

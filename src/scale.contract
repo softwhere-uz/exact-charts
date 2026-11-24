@@ -65,7 +65,7 @@ fn baseOf(lo: number, hi: number): number = clampTo(0, lo, hi)
 // A line through `values` on an x axis of `n` points, and the same closed
 // down to the baseline (zero, or the nearer end) as an area.
 fn linePath(values: number[], n: number, lo: number, hi: number): string = values.map((v, i) => `${i == 0 ? "M" : "L"}${xAt(i, n)} ${yAt(v, lo, hi)}`).join(" ")
-fn areaPath(values: number[], n: number, lo: number, hi: number): string = `${linePath(values, n, lo, hi)} L${xAt(values.length - 1, n)} ${yAt(baseOf(lo, hi), lo, hi)} L${xAt(0, n)} ${yAt(baseOf(lo, hi), lo, hi)} Z`
+fn areaPath(values: number[], n: number, lo: number, hi: number): string = values.length == 0 ? "" : `${linePath(values, n, lo, hi)} L${xAt(values.length - 1, n)} ${yAt(baseOf(lo, hi), lo, hi)} L${xAt(0, n)} ${yAt(baseOf(lo, hi), lo, hi)} Z`
 
 // Bars: a band per x; grouped bars share 72% of it side by side, a stack
 // takes 56% of it. A stacked segment above the first leaves a hairline gap.
@@ -88,7 +88,7 @@ fn slicePath(a: number, b: number, r: number, inner: number): string = b - a >= 
 fn hitLeft(i: number, n: number): number = n <= 1 ? 0 : max(0, (i - 0.5) / (n - 1)) * 100
 fn hitWidth(i: number, n: number): number = n <= 1 ? 100 : min(1, (i + 0.5) / (n - 1)) * 100 - hitLeft(i, n)
 
-// A dense series gets fewer touch bands than points, each at least about
+// A dense series gets fewer touch bands than points, about
 // 24 points wide: band `b` of `bands` covers an equal slice of the plot and
 // selects the point at its middle.
 fn touchBands(n: number, most: number): number = min(n, most)

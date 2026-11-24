@@ -69,3 +69,10 @@ test "the small bars, sparklines and table draw from the data"
   expect tree has "station-c1"
   expect tree has "table"
   expect tree has "rtl-bar"
+
+test "a single reading draws and is pickable, beside an empty series"
+  clock data
+  expect tree has "single-point-0"
+  expect tree missing "single-point-1"
+  tap "single-point-0"
+  expect state singlePick == 0

@@ -16,8 +16,8 @@ The package has:
 - **Motion.** Plots fade in, bars change height smoothly when the data or stacking changes, and the strip in `Bars` rises bar by bar. A line, area or pie redraws at once when its data changes. All motion stops when the person asks for reduced motion (`prefersReducedMotion`), so the final frame shows at once.
 - **Formatting.** Numbers go through the platform's `formatNumber` in the person's locale: `decimal` (0 to 3 digits), `compact` or `percent`, with a unit you supply. Dates and every other word come from your app.
 - **Empty and loading states.** While `loading` is set, a chart shows a placeholder of its own height with the platform's spinner, named by your `label`. With no data it shows your `emptyText`.
-- **Large series.** `lttb` and `downsampleSeries` in `exact-charts/data` cut thousands of points to about the number a plot can show, keeping peaks and dips. A dense series also gets at most 12 touch bands on a phone (24 when the screen is 640 points or wider), so every touch target is at least 24 points wide.
-- **Accessibility.** Each touch band is a button labelled with its point ("Thu, Solar 24 kWh, Wind 11 kWh") and marks its selected state. A pie's legend rows are its buttons. `Sparkline` and `Bars` are single images named by your `label`. `ChartTable` is a real `table` with row and column headers. Axis labels are capped at 14 points even at the largest text sizes, as a calendar caps its day cells, so they stay on their gridlines. Everything else grows with the person's text size.
+- **Large series.** `lttb` and `downsampleSeries` in `exact-charts/data` cut thousands of points to about the number a plot can show, keeping peaks and dips. A dense series also gets at most 12 touch bands on a phone (24 when the screen is 640 points or wider), so on a phone 390 points wide a band is about 24 points wide (a band at an end of a short series is half as wide as its neighbours). A `BarChart` has one band for each x label: keep its labels few enough to tap.
+- **Accessibility.** Each touch band is a button labelled with its point ("Thu, Solar 24 kWh, Wind 11 kWh") and says whether it is pressed. A pie's legend rows are its buttons. `Sparkline` and `Bars` are single images named by your `label`. `ChartTable` is a real `table` with row and column headers. Axis labels are capped at 14 points even at the largest text sizes, as a calendar caps its day cells, so they stay on their gridlines. Everything else grows with the person's text size.
 - **Light and dark.** Colours are platform roles (`-exact-system-blue`, `-exact-label`, `-exact-secondary-label` and so on), so they follow the scheme. Text uses text roles and never a series' colour.
 - **Right to left.** The value axis, legend, readout and `Bars` follow the writing direction. A line, area or bar plot is not mirrored: time runs left to right, as in Apple's and Android's own charts. Its x labels and touch bands are placed to match the plot.
 
@@ -26,7 +26,7 @@ The package has:
 | Platform | Status |
 | --- | --- |
 | Web | Run: the example passes `bun exact.mjs verify` (tests, light and dark, two widths, accessibility tree, largest text size). |
-| Linux | Run: the example builds for the Linux painted host and its tests pass with `bun exact.mjs test linux`. |
+| Linux | Run: the example builds for the Linux painted host and its tests pass with `bun exact.mjs test linux` (the last fixes, for a single reading and `aria-pressed`, ran on the web only). |
 | Android | Run: the release APK on an Android 15 emulator (x86_64), light and dark, with touch and scrolling; its tests pass, less the one that sets a fixed screen size, which the APK skips. |
 | iOS | Not run. Nothing is iOS-specific, but no iOS build was made for 0.1.0. |
 | macOS | Not run. Nothing is macOS-specific. |
@@ -43,6 +43,15 @@ Because the package contains no native code, the platforms that were not run use
 Exact has no releases or tags. A later `main` will probably work, but only `82be4bdc` was tested.
 
 ## Installation
+
+0.1.0 is not on npm yet (0.0.1 there only reserves the name). Until it is, pack it and depend on the tarball:
+
+```sh
+cd exact-charts && bun pm pack --destination ../my-app/vendor
+cd ../my-app && bun add ./vendor/exact-charts-0.1.0.tgz
+```
+
+Once it is published:
 
 ```sh
 bun add exact-charts
@@ -193,7 +202,7 @@ return { series: cut.series, labels: cut.labels, ticks: axis.ticks, tickLabels: 
 
 ## Design notes
 
-- **Palette.** In order: blue, orange, purple, green, pink and indigo, all platform roles. On iOS's light values this order passes the dataviz validator's lightness, chroma and normal-vision checks. Two pairs fall in its 6 to 8 colour-vision-deficiency band, which is allowed only with a second cue, so identity never depends on colour alone: the legend, the readout's names and each touch band's label carry it. Colour follows the series' position, so keep a series in the same position when the set changes, or give it a fixed `tint`.
+- **Palette.** In order: blue, orange, purple, green, pink and indigo, all platform roles. On iOS's light values this order passes the dataviz validator's lightness, chroma and normal-vision checks. Two pairs fall in its 6 to 8 colour-vision-deficiency band, which is allowed only with a second cue, so identity never depends on colour alone: the legend, the readout's names and each touch band's label carry it. Positions past the sixth repeat the colours, so give more than six series or slices their own `tint`, or fold the rest into one. Colour follows the series' position, so keep a series in the same position when the set changes, or give it a fixed `tint`.
 - **Plot geometry.** Each plot is a 1000 by 1000 SVG view box stretched to its box (`preserveAspectRatio="none"`), with `vector-effect="non-scaling-stroke"` so lines stay 2 points wide at any size. Dots and labels are laid-out boxes, not SVG, so they keep their shape.
 - **Contract limits.** Contract has no `pow`, `log` or `abs`, so a nice step is the first entry of a fixed table (from 0.000001 to 10^15) that fits. `formatNumber` takes its style and digits as literals, so each combination is a separate call, and currency is not offered: write currency labels in `app.ts`.
 - **Even spacing.** Points are evenly spaced along x, after downsampling too: LTTB keeps one point from each equal bucket, so a single series shifts by less than a bucket. With several downsampled series the spacing is only approximate.

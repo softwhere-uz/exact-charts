@@ -59,7 +59,7 @@ component ChartXLabels
           else if i == count - 1 and count > 1
             text labelAt(labels, i) position="absolute" top=0 right="0%" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
           else
-            text labelAt(labels, i) position="absolute" top=0 left=`${centredLeft(xAt(i, count) / 10, labelStride(count, most) * 100 / (count - 1))}%` width=`${centredWidth(xAt(i, count) / 10, labelStride(count, most) * 100 / (count - 1))}%` text-align="center" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
+            text labelAt(labels, i) position="absolute" top=0 left=`${centredLeft(xAt(i, count) / 10, labelStride(count, most) * 100 / max(count - 1, 1))}%` width=`${centredWidth(xAt(i, count) / 10, labelStride(count, most) * 100 / max(count - 1, 1))}%` text-align="center" font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" white-space="nowrap"
 
 // A legend: a swatch and the series' name each, wrapping. A chart shows it
 // for two series or more (one series is named by the chart's label).

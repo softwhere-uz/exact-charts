@@ -57,7 +57,7 @@ component BarChart
                     for v, i in s.values key=`${i}`
                       rect x=barLeft(i, j, n, k, stacked) width=barWidth(n, k, stacked) y=(stacked ? barTop(v, stackBelow(series, j, i), lo, hi) : barTop(v, 0, lo, hi)) height=(stacked ? barHeight(v, stackBelow(series, j, i), (j > 0 ? 6 : 0), lo, hi) : barHeight(v, 0, 0, lo, hi)) fill=tintOf(s.tint, j) opacity=(picked < 0 or picked == i ? 1 : 0.35) transition=(still ? "none" : "y 350ms ease, height 350ms ease, opacity 150ms ease")
               for i in range(n) key=`${i}`
-                view position="absolute" top=0 bottom=0 left=`${bandAt(i, n) / 10}%` width=`${100 / n}%` press=tapBand(i) role="button" aria-label=pointText(series, xLabels, i, axis) aria-selected=(picked == i) testId=`${id}-band-${i}`
+                view position="absolute" top=0 bottom=0 left=`${bandAt(i, n) / 10}%` width=`${100 / n}%` press=tapBand(i) role="button" aria-label=pointText(series, xLabels, i, axis) aria-pressed=(picked == i) testId=`${id}-band-${i}`
             ChartXLabels(labels=xLabels, count=n, most=labelRoom(screen.width, xLabels, 12), bands=true)
         if series.length > 1
           ChartLegend(series=series)
