@@ -13,12 +13,12 @@ The package has:
 
 - **Axes.** The value axis has nice ticks (steps of 1, 2, 2.5 or 5 times a power of ten) and gridlines. The zero line is stronger than the others. You can pin either end of the axis, or pass your own ticks and labels.
 - **Selection.** Tapping the plot selects a point (line and area), a band (bars) or a slice (from the pie's legend). A readout above the plot shows the selected point's values, or the last point's when nothing is selected. Your `pick` action receives the index. Tapping the same point again clears the selection and sends `-1`.
-- **Motion.** Plots fade in, bars grow into place and change height smoothly, and the strip in `Bars` rises bar by bar. All motion stops when the person asks for reduced motion (`prefersReducedMotion`), so the final frame shows at once.
+- **Motion.** Plots fade in, bars change height smoothly when the data or stacking changes, and the strip in `Bars` rises bar by bar. A line, area or pie redraws at once when its data changes. All motion stops when the person asks for reduced motion (`prefersReducedMotion`), so the final frame shows at once.
 - **Formatting.** Numbers go through the platform's `formatNumber` in the person's locale: `decimal` (0 to 3 digits), `compact` or `percent`, with a unit you supply. Dates and every other word come from your app.
 - **Empty and loading states.** While `loading` is set, a chart shows a placeholder of its own height with the platform's spinner, named by your `label`. With no data it shows your `emptyText`.
 - **Large series.** `lttb` and `downsampleSeries` in `exact-charts/data` cut thousands of points to about the number a plot can show, keeping peaks and dips. A dense series also gets at most 12 touch bands on a phone (24 when the screen is 640 points or wider), so every touch target is at least 24 points wide.
 - **Accessibility.** Each touch band is a button labelled with its point ("Thu, Solar 24 kWh, Wind 11 kWh") and marks its selected state. A pie's legend rows are its buttons. `Sparkline` and `Bars` are single images named by your `label`. `ChartTable` is a real `table` with row and column headers. Axis labels are capped at 14 points even at the largest text sizes, as a calendar caps its day cells, so they stay on their gridlines. Everything else grows with the person's text size.
-- **Light and dark.** Colours are platform roles (`-exact-system-blue`, `-exact-separator`, `-exact-secondary-label` and so on), so they follow the scheme. Text uses text roles and never a series' colour.
+- **Light and dark.** Colours are platform roles (`-exact-system-blue`, `-exact-label`, `-exact-secondary-label` and so on), so they follow the scheme. Text uses text roles and never a series' colour.
 - **Right to left.** The value axis, legend, readout and `Bars` follow the writing direction. A line, area or bar plot is not mirrored: time runs left to right, as in Apple's and Android's own charts. Its x labels and touch bands are placed to match the plot.
 
 ## Platform support
@@ -27,7 +27,7 @@ The package has:
 | --- | --- |
 | Web | Run: the example passes `bun exact.mjs verify` (tests, light and dark, two widths, accessibility tree, largest text size). |
 | Linux | Run: the example builds for the Linux painted host and its tests pass with `bun exact.mjs test linux`. |
-| Android | Run: the example builds and its tests pass on an Android 15 emulator (x86_64). |
+| Android | Run: the release APK on an Android 15 emulator (x86_64), light and dark, with touch and scrolling; its tests pass, less the one that sets a fixed screen size, which the APK skips. |
 | iOS | Not run. Nothing is iOS-specific, but no iOS build was made for 0.1.0. |
 | macOS | Not run. Nothing is macOS-specific. |
 | Windows | Not run. Nothing is Windows-specific. |
@@ -94,6 +94,8 @@ Bars(id="occupancy", values=station.hourly, labels=station.hourLabels, highlight
 Contract props have no defaults, so every component takes all of its props. Pass `[]`, `""`, `false` or `-1` where you don't need one.
 
 ## Records
+
+Series names must be unique within a chart, and so must slice labels.
 
 | Shape | Fields |
 | --- | --- |

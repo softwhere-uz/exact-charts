@@ -52,6 +52,14 @@ fn axisTicks(values: number[], axis: ChartAxis, zero: bool, count: number): numb
 fn yAt(v: number, lo: number, hi: number): number = 1000 - (clampTo(v, lo, hi) - lo) / (hi - lo) * 1000
 fn xAt(i: number, n: number): number = n <= 1 ? 500 : i * 1000 / (n - 1)
 fn bandAt(i: number, n: number): number = i * 1000 / max(n, 1)
+
+// A label's box centred on `at` percent of the plot: one label slot wide, or
+// as wide as fits inside the plot. Centred with no translate (Linux doubles
+// glyphs at a fraction) and starting inside the plot (Android drops a clipped
+// text that starts before it).
+fn centredWidth(at: number, slot: number): number = min(slot, 2 * min(at, 100 - at))
+fn centredLeft(at: number, slot: number): number = at - centredWidth(at, slot) / 2
+
 fn baseOf(lo: number, hi: number): number = clampTo(0, lo, hi)
 
 // A line through `values` on an x axis of `n` points, and the same closed

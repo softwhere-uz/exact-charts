@@ -4,7 +4,7 @@ All notable changes to this package are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-11-23
+## [0.1.0] - 2026-11-24
 
 ### Added
 
@@ -22,7 +22,7 @@ All notable changes to this package are recorded here. The format follows
   `rangedAxis` and `labelledAxis`, plus `chartValue`, `niceTicks`, `chartTint` and `chartPalette`.
 - Selection on tap. Each chart sends the index to its `pick` action, or `-1` when the same point is tapped again. A
   dense series has at most 12 touch bands on a phone (24 at 640 points and wider), each at least 24 points wide.
-- Motion: plots fade in, bars grow into place and change height smoothly, and the `Bars` strip rises bar by bar. All
+- Motion: plots fade in, bars change height smoothly, and the `Bars` strip rises bar by bar. All
   of it stops under reduced motion.
 - Loading (a placeholder with the platform's spinner) and empty (your own text) states, each in the chart's height.
 - Accessibility: every touch band is a labelled button that marks its selected state. `Sparkline` and `Bars` are one

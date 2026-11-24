@@ -115,7 +115,7 @@ component Example
                     text s.name flex="1 1 8rem" min-width=0
                     view width=96 flex-shrink=0
                       Sparkline(values=s.trend, tint=(s.rising ? "-exact-system-green" : "-exact-system-red"), filled=true, label=`${s.name}, ${s.rising ? "rising" : "falling"}, now ${s.now}`, height=28)
-                    text s.now font-variant-numeric="tabular-nums" color="-exact-secondary-label"
+                    text s.now min-width="3.5rem" text-align="end" font-variant-numeric="tabular-nums" color="-exact-secondary-label"
 
               section display="flex" flex-direction="column" gap=8
                 text "Usually busy" role="heading" aria-level=2 font="-exact-headline"

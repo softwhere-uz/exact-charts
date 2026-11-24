@@ -1,7 +1,7 @@
 // exact-charts: bar charts, grouped side by side or stacked, from zero, over
 // one band per x label. A tapped band is selected: its bars stay full and the
-// rest fade, and the readout above the plot names its values. Bars rise in
-// and move to new values, both still under reduced motion.
+// rest fade, and the readout above the plot names its values. Bars fade
+// in and move to new values, both still under reduced motion.
 
 use ChartSeries, ChartAxis from "./shapes.contract"
 use axisTicks, listMin, listMax, seriesValues, seriesLength, stackTotals, stackBelow, hasData, labelAt, tintOf, yAt, bandAt, baseOf, barLeft, barWidth, barTop, barHeight, labelRoom from "./scale.contract"
@@ -50,7 +50,7 @@ component BarChart
             view position="relative" height=height role="group" aria-label=label testId=`${id}-plot`
               svg width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="none" overflow="visible" aria-hidden=true
                 for t in ticks key=`${t}`
-                  line x1=0 x2=1000 y1=yAt(t, lo, hi) y2=yAt(t, lo, hi) stroke=(t == 0 ? "-exact-tertiary-label" : "-exact-separator") stroke-width=1 vector-effect="non-scaling-stroke"
+                  line x1=0 x2=1000 y1=yAt(t, lo, hi) y2=yAt(t, lo, hi) stroke="-exact-label" stroke-opacity=(t == 0 ? 0.4 : 0.14) stroke-width=1 vector-effect="non-scaling-stroke"
                 g animation=(still ? "none" : "chartReveal 400ms ease-out both")
                   for s, j in series key=s.name
                     // exact-accept lower-key-position
