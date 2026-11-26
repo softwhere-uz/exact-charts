@@ -186,7 +186,7 @@ These are pure functions with no imports and no globals, so Exact's data runtime
 | `lttbIndices(values, threshold, xs?)` | Largest-Triangle-Three-Buckets: the indices of at most `threshold` points that keep the series' shape. It always keeps the first and last points and skips values that are not finite. |
 | `lttb(values, threshold, xs?)` | `{ indices, values }`. |
 | `downsampleSeries(series, labels, threshold)` | Downsamples series that share x labels to the union of each series' LTTB points, so they stay aligned. An x where any series has a value that is not finite is left out. Returns `{ series, labels, indices }`. |
-| `niceTicks(min, max, count = 4)` | `{ min, max, step, ticks }`, using the same rule as the components. |
+| `niceTicks(min, max, count = 4)` | `{ min, max, step, ticks }`, using the same rule as the Contract `niceTicks`. It knows nothing of an axis' digits, so it can step by 2.5 where a chart's own axis written with no decimals would step by 2 or 5. |
 | `axisLabels(values, format, { count, zero })` | `{ ticks, tickLabels }` for `labelledAxis`, with each label written by your `format` (an `Intl.NumberFormat`, for example). |
 | `stack(values)` | Each series' running totals at each x. |
 | `bucketMeans(values, buckets)` | The mean of each of `buckets` equal buckets, such as a day of readings turned into 24 hourly bars. |
