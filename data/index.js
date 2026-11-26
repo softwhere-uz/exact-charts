@@ -130,8 +130,8 @@ const tidy = (n, step) => {
 
 /**
  * Nice, evenly spaced ticks covering [min, max] in about `count` intervals,
- * the same rule as the components' own axis: the first tick at or below
- * `min`, the last at or above `max`. A flat range is widened.
+ * the rule of the components' `niceTicks`: the first tick at or below
+ * `min`, the last at or above `max`. A flat range is widened (all zeros: from 0 to 1).
  * @param {number} min
  * @param {number} max
  * @param {number} [count=4]
@@ -143,7 +143,7 @@ export function niceTicks(min, max, count = 4) {
   let hi = Math.max(min, max);
   if (hi === lo) {
     const pad = lo === 0 ? 1 : Math.abs(lo) / 2;
-    lo -= pad;
+    if (lo !== 0) lo -= pad;
     hi += pad;
   }
   const intervals = Math.max(1, Math.floor(count));

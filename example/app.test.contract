@@ -76,3 +76,17 @@ test "a single reading draws and is pickable, beside an empty series"
   expect tree missing "single-point-1"
   tap "single-point-0"
   expect state singlePick == 0
+
+test "an axis of whole numbers steps by whole numbers"
+  clock data
+  expect text "single-tick-0" == "0 kW"
+  expect text "single-tick-1" == "5 kW"
+  expect text "single-tick-2" == "10 kW"
+
+test "bars that are all zero still start from zero"
+  clock data
+  expect text "quiet-tick-0" == "0"
+  expect text "quiet-tick-1" == "1"
+  expect tree missing "quiet-tick-2"
+  tap "quiet-band-1"
+  expect state quietPick == 1

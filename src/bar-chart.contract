@@ -45,7 +45,7 @@ component BarChart
       column gap=8 testId=id
         ChartReadout(series=series, title=labelAt(xLabels, (picked >= 0 ? picked : n - 1)), index=(picked >= 0 ? picked : n - 1), axis=axis)
         row gap=8 padding-top=8
-          ChartYLabels(ticks=ticks, axis=axis, height=height)
+          ChartYLabels(id=id, ticks=ticks, axis=axis, height=height)
           column flex=1 min-width=0 gap=4
             view position="relative" height=height role="group" aria-label=label testId=`${id}-plot`
               svg width="100%" height="100%" viewBox="0 0 1000 1000" preserveAspectRatio="none" overflow="visible" aria-hidden=true

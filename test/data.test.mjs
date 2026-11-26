@@ -73,7 +73,7 @@ describe('niceTicks', () => {
 
   test('widens a flat range and refuses non-finite ends', () => {
     expect(niceTicks(5, 5).ticks[0]).toBeLessThan(5);
-    expect(niceTicks(0, 0).ticks.at(-1)).toBeGreaterThan(0);
+    expect(niceTicks(0, 0).ticks).toEqual([0, 0.25, 0.5, 0.75, 1]);
     expect(() => niceTicks(NaN, 1)).toThrow(RangeError);
   });
 

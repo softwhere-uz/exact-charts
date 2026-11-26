@@ -4,6 +4,28 @@ All notable changes to this package are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- An axis written with no decimals (or one, two or three) steps by a whole number of its last digit. A chart up
+  to 10 with `valueAxis("decimal", 0, …)` showed ticks 0, 3, 5, 8, 10 for 0, 2.5, 5, 7.5 and 10. A percent axis
+  steps by whole percents.
+- A chart whose values are all zero runs from 0 to 1. Bars of all zeros drew an axis from -1 to 1.
+- `niceTicks` in `exact-charts/data` widens an all-zero range to 0 to 1 as well, as the components do.
+
+### Changed
+
+- The example is built and tested against Exact `main` at `e2a98fb3`, and builds for iOS too. Each value axis
+  label has the test id `<id>-tick-<k>`, counted from the bottom.
+
+### Known issues
+
+- On the Android 15 emulator with Exact `e2a98fb3`, a long, fast swipe (about 1,300 pixels in 0.7 s, starting low on
+  the screen) did not scroll the example's page, whether it began on a chart or on plain text. Shorter swipes, on a
+  chart or off it, scrolled. A like swipe (from 1,900 to 500 pixels in 0.6 s) scrolled it with Exact `82be4bdc`. The package has no scrolling code of its
+  own, so this looks like a host change, but it was not narrowed down further.
+
 ## [0.1.0] - 2026-11-24
 
 ### Added

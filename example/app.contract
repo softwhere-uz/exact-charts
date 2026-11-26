@@ -49,6 +49,7 @@ component Example
   state linePick = -1
   state areaPick = -1
   state singlePick = -1
+  state quietPick = -1
   state barPick = -1
   state piePick = -1
   action setStacked(on: bool)
@@ -65,6 +66,8 @@ component Example
     areaPick = i
   action pickSingle(i: number)
     singlePick = i
+  action pickQuiet(i: number)
+    quietPick = i
   action pickBar(i: number)
     barPick = i
   action pickPie(i: number)
@@ -103,12 +106,16 @@ component Example
 
               section display="flex" flex-direction="column" gap=8
                 text "A single reading" role="heading" aria-level=2 font="-exact-headline"
-                AreaChart(id="single", series=[series("Meter", [7]), series("Spare", [])], xLabels=["Mon"], axis=valueAxis("decimal", 0, " kW"), label="One reading", emptyText="No readings yet.", loading=false, height=100, pick=pickSingle)
+                AreaChart(id="single", series=[series("Meter", [9]), series("Spare", [])], xLabels=["Mon"], axis=valueAxis("decimal", 0, " kW"), label="One reading", emptyText="No readings yet.", loading=false, height=100, pick=pickSingle)
 
               section display="flex" flex-direction="column" gap=8
                 text "Sessions by day" role="heading" aria-level=2 font="-exact-headline"
                 BarChart(id="bar", series=(blank ? [] : week.series), xLabels=week.labels, axis=valueAxis("compact", 0, ""), stacked=stacked, label=(stacked ? "Sessions by day, stacked" : "Sessions by day, side by side"), emptyText="No sessions yet.", loading=(loading or not current(week)), height=160, pick=pickBar)
                 text (barPick >= 0 ? `Picked bar ${barPick + 1}` : "Tap a day") font="-exact-footnote" color="-exact-secondary-label" testId="bar-picked"
+
+              section display="flex" flex-direction="column" gap=8
+                text "A quiet week" role="heading" aria-level=2 font="-exact-headline"
+                BarChart(id="quiet", series=[series("Sessions", [0, 0, 0])], xLabels=["Mon", "Tue", "Wed"], axis=valueAxis("decimal", 0, ""), stacked=false, label="No sessions on any day", emptyText="No sessions yet.", loading=false, height=100, pick=pickQuiet)
 
               section display="flex" flex-direction="column" gap=8
                 text "Ports by connector" role="heading" aria-level=2 font="-exact-headline"

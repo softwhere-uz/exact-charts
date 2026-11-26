@@ -11,7 +11,7 @@ The package has:
 
 ## Features
 
-- **Axes.** The value axis has nice ticks (steps of 1, 2, 2.5 or 5 times a power of ten) and gridlines. The zero line is stronger than the others. You can pin either end of the axis, or pass your own ticks and labels.
+- **Axes.** The value axis has nice ticks (steps of 1, 2, 2.5 or 5 times a power of ten) and gridlines. A step is always a whole number of the axis' last digit, so an axis written with no decimals never steps by 2.5 (it takes 2 or 5) and every label is its gridline's own value. A `compact` axis is not held to this, since its digits depend on the number. A chart whose values are all zero runs from 0 to 1. The zero line is stronger than the others. You can pin either end of the axis, or pass your own ticks and labels.
 - **Selection.** Tapping the plot selects a point (line and area), a band (bars) or a slice (from the pie's legend). A readout above the plot shows the selected point's values, or the last point's when nothing is selected. Your `pick` action receives the index. Tapping the same point again clears the selection and sends `-1`.
 - **Motion.** Plots fade in, bars change height smoothly when the data or stacking changes, and the strip in `Bars` rises bar by bar. A line, area or pie redraws at once when its data changes. All motion stops when the person asks for reduced motion (`prefersReducedMotion`), so the final frame shows at once.
 - **Formatting.** Numbers go through the platform's `formatNumber` in the person's locale: `decimal` (0 to 3 digits), `compact` or `percent`, with a unit you supply. Dates and every other word come from your app.
@@ -25,22 +25,22 @@ The package has:
 
 | Platform | Status |
 | --- | --- |
-| Web | Run: the example passes `bun exact.mjs verify` (tests, light and dark, two widths, accessibility tree, largest text size). |
-| Linux | Run: the example builds for the Linux painted host and its tests pass with `bun exact.mjs test linux` (the last fixes, for a single reading and `aria-pressed`, ran on the web only). |
-| Android | Run: the release APK on an Android 15 emulator (x86_64), light and dark, with touch and scrolling; its tests pass, less the one that sets a fixed screen size, which the APK skips. |
-| iOS | Not run. Nothing is iOS-specific, but no iOS build was made for 0.1.0. |
+| Web | Run: the example passes `bun exact.mjs verify web` (10 tests, light and dark, 390 and 1280 wide, accessibility tree, largest text size). |
+| Linux | Run: the example builds for the Linux painted host and all 10 of its tests pass with `bun exact.mjs test linux`. |
+| Android | Run: the release APK on an Android 15 emulator (x86_64), light, dark, font scale 2 and the right-to-left section, with real taps and swipes (a long, fast swipe from low on the screen did not scroll on the current Exact; see the CHANGELOG). 9 of its 10 tests pass; the one that sets a fixed screen size is skipped by the APK. No phone. |
+| iOS | Compiles: the example builds and signs for the iOS simulator on Linux. Not run. |
 | macOS | Not run. Nothing is macOS-specific. |
 | Windows | Not run. Nothing is Windows-specific. |
 
-Because the package contains no native code, the platforms that were not run use the same Contract (SVG and layout) as the three that were. How each host paints SVG could still differ, so check the example on those platforms before relying on them.
+Because the package contains no native code, the platforms that were not run use the same Contract (SVG and layout) as the three that were. That is an expectation, not a test. How each host paints SVG could still differ, so check the example on those platforms before relying on them.
 
 ## Compatibility
 
 | exact-charts | Exact |
 | --- | --- |
-| 0.1.x | `main` at `82be4bdc` (November 2026) |
+| 0.1.x | `main` at `e2a98fb3` (November 2026). 0.1.0 was first finished on `82be4bdc`. |
 
-Exact has no releases or tags. A later `main` will probably work, but only `82be4bdc` was tested.
+Exact has no releases or tags. A later `main` will probably work, but only `e2a98fb3` was tested.
 
 ## Installation
 
@@ -126,7 +126,7 @@ Series names must be unique within a chart, and so must slice labels.
 
 ## Components
 
-Each chart takes an `id`. The chart's root has that `testId`, and its parts are `<id>-plot`, `<id>-point-<b>` (line and area touch bands), `<id>-band-<i>` (bar bands), `<id>-slice-<j>` (pie legend rows), `<id>-center` (the donut's centre value), `<id>-loading` and `<id>-empty`.
+Each chart takes an `id`. The chart's root has that `testId`, and its parts are `<id>-plot`, `<id>-point-<b>` (line and area touch bands), `<id>-band-<i>` (bar bands), `<id>-slice-<j>` (pie legend rows), `<id>-center` (the donut's centre value), `<id>-tick-<k>` (a line, area or bar chart's value axis labels, from the bottom), `<id>-loading` and `<id>-empty`.
 
 ### `LineChart` and `AreaChart`
 

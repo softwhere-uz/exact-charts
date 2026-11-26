@@ -7,8 +7,11 @@ use ChartSeries, ChartAxis from "./shapes.contract"
 
 fn chartSteps(): number[] = [0.000001, 0.000002, 0.0000025, 0.000005, 0.00001, 0.00002, 0.000025, 0.00005, 0.0001, 0.0002, 0.00025, 0.0005, 0.001, 0.002, 0.0025, 0.005, 0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000, 2000000, 2500000, 5000000, 10000000, 20000000, 25000000, 50000000, 100000000, 200000000, 250000000, 500000000, 1000000000, 2000000000, 2500000000, 5000000000, 10000000000, 20000000000, 25000000000, 50000000000, 100000000000, 200000000000, 250000000000, 500000000000, 1000000000000, 2000000000000, 2500000000000, 5000000000000, 10000000000000, 20000000000000, 25000000000000, 50000000000000, 100000000000000, 200000000000000, 250000000000000, 500000000000000, 1000000000000000]
 
-// The smallest step that splits `span` into at most `count` intervals.
-fn niceStep(span: number, count: number): number = match first(chartSteps().filter(s => span / s <= count)) { case some(v) => v, case none => 1000000000000000 }
+// The smallest step that splits `span` into at most `count` intervals and
+// is a whole number of `unit`s (0: any step), so a tick written to that unit
+// is the tick's own value: an axis of whole numbers never steps by 2.5.
+fn wholeUnits(step: number, unit: number): bool = unit <= 0 or (step > unit / 2 and absOf(step / unit - round(step / unit)) < 0.001)
+fn niceStep(span: number, count: number, unit: number): number = match first(chartSteps().filter(s => span / s <= count and wholeUnits(s, unit))) { case some(v) => v, case none => 1000000000000000 }
 
 fn listMin(xs: number[]): number = match first(sortBy(xs, x => x)) { case some(v) => v, case none => 0 }
 fn listMax(xs: number[]): number = match first(sortBy(xs, x => x, "desc")) { case some(v) => v, case none => 0 }
@@ -27,18 +30,22 @@ fn stackTotals(series: ChartSeries[]): number[] = range(seriesLength(series)).ma
 fn stackBelow(series: ChartSeries[], j: number, i: number): number = sum(series.slice(0, j).map(s => valueAt(s.values, i)))
 
 // The data's ends, with zero in them when `zero` (bars always), widened
-// around a flat line so it has a span.
+// around a flat line so it has a span (all zeros: from zero to one).
 fn dataLo(values: number[], zero: bool): number = zero ? min(0, listMin(values)) : listMin(values)
 fn dataHi(values: number[], zero: bool): number = zero ? max(0, listMax(values)) : listMax(values)
 fn flatPad(v: number): number = v == 0 ? 1 : absOf(v) / 2
-fn padLo(lo: number, hi: number): number = hi > lo ? lo : lo - flatPad(lo)
+fn padLo(lo: number, hi: number): number = hi > lo or lo == 0 ? lo : lo - flatPad(lo)
 fn padHi(lo: number, hi: number): number = hi > lo ? hi : hi + flatPad(hi)
 
 fn ticksFrom(a: number, b: number, step: number): number[] = range(round((b - a) / step) + 1).map(i => a + i * step)
 fn niceTicksStep(lo: number, hi: number, step: number): number[] = ticksFrom(floor(lo / step) * step, ceil(hi / step) * step, step)
 // Nice ticks over [lo, hi]: about `count` intervals of a 1, 2, 2.5 or 5 step,
 // the first at or below `lo` and the last at or above `hi`.
-fn niceTicks(lo: number, hi: number, count: number): number[] = niceTicksStep(padLo(lo, hi), padHi(lo, hi), niceStep(padHi(lo, hi) - padLo(lo, hi), count))
+fn niceTicks(lo: number, hi: number, count: number): number[] = unitTicks(lo, hi, count, 0)
+fn unitTicks(lo: number, hi: number, count: number, unit: number): number[] = niceTicksStep(padLo(lo, hi), padHi(lo, hi), niceStep(padHi(lo, hi) - padLo(lo, hi), count, unit))
+// The smallest difference an axis' numbers show (0 for `compact`, whose
+// digits follow the number).
+fn axisUnit(axis: ChartAxis): number = axis.format == "compact" ? 0 : (axis.format == "percent" ? 0.01 : (axis.digits >= 3 ? 0.001 : (axis.digits == 2 ? 0.01 : (axis.digits == 1 ? 0.1 : 1))))
 fn evenTicks(lo: number, hi: number, count: number): number[] = range(count + 1).map(i => lo + i * (hi - lo) / count)
 fn optionOr(o: option<number>, fallback: number): number = match o { case some(v) => v, case none => fallback }
 fn isPinned(axis: ChartAxis): bool = match axis.min { case some(v) => true, case none => match axis.max { case some(w) => true, case none => false } }
@@ -46,7 +53,7 @@ fn pinnedTicks(lo: number, hi: number, count: number): number[] = hi > lo ? even
 
 // The value axis' ticks for these values: the app's, or even ones between
 // a pinned end and the data's, or nice ones. The axis spans first to last.
-fn axisTicks(values: number[], axis: ChartAxis, zero: bool, count: number): number[] = axis.ticks.length >= 2 ? axis.ticks : (isPinned(axis) ? pinnedTicks(optionOr(axis.min, dataLo(values, zero)), optionOr(axis.max, dataHi(values, zero)), count) : niceTicks(dataLo(values, zero), dataHi(values, zero), count))
+fn axisTicks(values: number[], axis: ChartAxis, zero: bool, count: number): number[] = axis.ticks.length >= 2 ? axis.ticks : (isPinned(axis) ? pinnedTicks(optionOr(axis.min, dataLo(values, zero)), optionOr(axis.max, dataHi(values, zero)), count) : unitTicks(dataLo(values, zero), dataHi(values, zero), count, axisUnit(axis)))
 
 // View-box positions: y of a value, x of a line's point, a bar band's left.
 fn yAt(v: number, lo: number, hi: number): number = 1000 - (clampTo(v, lo, hi) - lo) / (hi - lo) * 1000

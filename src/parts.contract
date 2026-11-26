@@ -29,13 +29,14 @@ keyframes chartBreathe
 // start, so right to left it is on the right.
 component ChartYLabels
   props
+    id: string
     ticks: number[]
     axis: ChartAxis
     height: number
   view
     column height=`${height + 18}px` margin-top=-9 justify-content="space-between" align-self="flex-start" flex-shrink=0 aria-hidden=true
       for k in sortBy(range(ticks.length), k => k, "desc") key=`${k}`
-        text tickText(axis, ticks, k) font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" font-variant-numeric="tabular-nums" text-align="end" white-space="nowrap"
+        text tickText(axis, ticks, k) font-size="min(-exact-caption1, 14px)" line-height="18px" color="-exact-secondary-label" font-variant-numeric="tabular-nums" text-align="end" white-space="nowrap" testId=`${id}-tick-${k}`
 
 // The x labels under a line or area plot, at their points: the first starts
 // at the plot's left, the last ends at its right, the rest are centred. At
