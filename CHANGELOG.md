@@ -4,7 +4,22 @@ All notable changes to this package are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-06
+
+The first npm release.
+
+### Verified
+
+On Exact `f7788c9e6` (2026-12-04), with no change to the package:
+
+- iOS: run on an iPhone 12 (iOS 27.2.1), a development build made on Linux: the line chart's readout,
+  bars, the donut picked from its legend, sparklines, the bar strip and the table, scrolled by touch.
+- Android: run on an API 35 emulator (x86_64) by hand: a picked day, light and dark, the donut.
+- Web: `bun exact.mjs verify`, 10 of 10 tests, `contract verify` 0 findings. The look check's 29 findings are
+  bar bands scrolled under the example's header at a test's end.
+- Linux: 10 of 10 tests headless.
+- macOS and Windows: not built, not run. `bun test`: 16 pass.
+- README: screenshots from iPhone, Android, the web and Linux, and `bun add exact-charts`.
 
 ### Fixed
 
@@ -26,7 +41,7 @@ All notable changes to this package are recorded here. The format follows
   chart or off it, scrolled. A like swipe (from 1,900 to 500 pixels in 0.6 s) scrolled it with Exact `82be4bdc`. The package has no scrolling code of its
   own, so this looks like a host change, but it was not narrowed down further.
 
-## [0.1.0] - 2026-11-24
+## Before the first npm release (2026-11-24)
 
 ### Added
 

@@ -23,35 +23,35 @@ The package has:
 
 ## Platform support
 
+What was run for 0.1.0, with the example on Exact `f7788c9e6` (`expo/exact` main, 2026-12-04):
+
 | Platform | Status |
 | --- | --- |
-| Web | Run: the example passes `bun exact.mjs verify web` (10 tests, light and dark, 390 and 1280 wide, accessibility tree, largest text size). |
-| Linux | Run: the example builds for the Linux painted host and all 10 of its tests pass with `bun exact.mjs test linux`. |
-| Android | Run: the release APK on an Android 15 emulator (x86_64), light, dark, font scale 2 and the right-to-left section, with real taps and swipes (a long, fast swipe from low on the screen did not scroll on the current Exact; see the CHANGELOG). 9 of its 10 tests pass; the one that sets a fixed screen size is skipped by the APK. No phone. |
-| iOS | Compiles: the example builds and signs for the iOS simulator on Linux. Not run. |
-| macOS | Not run. Nothing is macOS-specific. |
-| Windows | Not run. Nothing is Windows-specific. |
+| iOS | **Run on an iPhone 12 (iOS 27.2.1)**, a development build made on Linux, driven through XCUITest: the line chart, a day tapped (readout and crosshair), the bars (a band tapped), the donut with a slice picked from the legend (its count and name in the centre), sparklines, the small bar strip and the table, all scrolled through by touch. |
+| Android | **Run on an API 35 emulator (x86_64)**, driven by hand through adb: a day tapped on the line chart, light and dark, scrolled through by touch, a slice picked on the donut. Exact's own `test android` was not run: from WSL it could not drive this emulator, which runs on the Windows side. |
+| Web | `bun exact.mjs verify`: the 10 Contract tests pass, the accessibility tree, the largest text size and `contract verify` (0 findings) are clean. Its look check reports 29 findings, all for bar bands scrolled under the example's own collapsed header (or cut by the window's bottom edge) at the end of two tests; none is in a chart as drawn on screen. |
+| Linux | The host builds and the 10 tests pass headless; a picked day was looked at in a screenshot. |
+| macOS, Windows | Not built, not run. Nothing is specific to them. |
 
-Because the package contains no native code, the platforms that were not run use the same Contract (SVG and layout) as the three that were. That is an expectation, not a test. How each host paints SVG could still differ, so check the example on those platforms before relying on them.
+Because the package contains no native code, the hosts that were not run use the same Contract (SVG and layout) as those that were. That is an expectation, not a test.
+
+| iPhone: a picked day | iPhone: the donut | Android (dark): a picked day | Android: the donut |
+| --- | --- | --- | --- |
+| <img src=\"docs/screenshots/ios-line.png\" width=\"200\"> | <img src=\"docs/screenshots/ios-donut.png\" width=\"200\"> | <img src=\"docs/screenshots/android-line-dark.png\" width=\"200\"> | <img src=\"docs/screenshots/android-donut.png\" width=\"200\"> |
+
+| Web | Linux (headless) |
+| --- | --- |
+| <img src=\"docs/screenshots/web.png\" width=\"200\"> | <img src=\"docs/screenshots/linux-line.png\" width=\"200\"> |
 
 ## Compatibility
 
 | exact-charts | Exact |
 | --- | --- |
-| 0.1.x | `main` at `e2a98fb3` (November 2026). 0.1.0 was first finished on `82be4bdc`. |
+| 0.1.x | `expo/exact` main at `f7788c9e6` (December 2026). Written on `82be4bdc`; the moves to `e2a98fb3` and `f7788c9e6` needed no change to the package. |
 
-Exact has no releases or tags. A later `main` will probably work, but only `e2a98fb3` was tested.
+Exact has no releases or tags, so the package names the commit it was tested on.
 
 ## Installation
-
-0.1.0 is not on npm yet (0.0.1 there only reserves the name). Until it is, pack it and depend on the tarball:
-
-```sh
-cd exact-charts && bun pm pack --destination ../my-app/vendor
-cd ../my-app && bun add ./vendor/exact-charts-0.1.0.tgz
-```
-
-Once it is published:
 
 ```sh
 bun add exact-charts
