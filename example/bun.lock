@@ -5,11 +5,11 @@
     "": {
       "name": "example",
       "dependencies": {
-        "exact-charts": "file:vendor/exact-charts-0.1.0.tgz",
+        "exact-charts": "file:vendor/exact-charts-0.1.1.tgz",
       },
     },
   },
   "packages": {
-    "exact-charts": ["exact-charts@vendor/exact-charts-0.1.0.tgz", {}, "sha512-b0VrSrHyYGt8mYvcUtxBJMJ3R8kPqilCBcn3FuqJMfzi2AIsYFDm19cZ9NdYweI2KSY5tkRRnSSi8tQZVCUMtA=="],
+    "exact-charts": ["exact-charts@vendor/exact-charts-0.1.1.tgz", {}, "sha512-P3L79FNDKVaabS8zmNaSPMEOV7Hzw3vx3jzWHfiXXO5jUT+bxxJF1yL1h1RcJorS/ryIBe1r6oztZF2hv17siQ=="],
   }
 }

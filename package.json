@@ -1,6 +1,6 @@
 {
   "name": "exact-charts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Charts for Expo Exact in pure Contract (SVG and layout), so they draw on Android, iOS, macOS, web, Windows and Linux with no native code: line, area, grouped and stacked bars, pie and donut, sparklines, a small bar strip and a table view, plus LTTB downsampling and nice ticks for app.ts.",
   "license": "MIT",
   "author": "softwhere.uz <kamuranbek1998@gmail.com> (https://github.com/softwhere-uz)",

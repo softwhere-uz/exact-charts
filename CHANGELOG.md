@@ -4,6 +4,15 @@ All notable changes to this package are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-15
+
+### Changed
+
+- `PieChart` counts where each slice starts once per change of its data, not in every slice's row (each row walked
+  the whole list: `lower-row-own-list`). Drawing is unchanged.
+- Example: rebuilt on Exact `main` at `5b829f7cb`; its 10 web tests pass. Exact still warns
+  `lower-row-own-list` at `BarChart`'s `derive n` (a derive read inside the bars' rows, counted once per change).
+
 ## [0.1.0] - 2026-12-06
 
 The first npm release.

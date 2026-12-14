@@ -6,6 +6,6 @@
     "start": "bun exact.mjs serve dist"
   },
   "dependencies": {
-    "exact-charts": "file:vendor/exact-charts-0.1.0.tgz"
+    "exact-charts": "file:vendor/exact-charts-0.1.1.tgz"
   }
 }

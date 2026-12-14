@@ -5,13 +5,16 @@
 // and the rest fade, and a donut's centre names it.
 
 use ChartSlice, ChartAxis from "./shapes.contract"
-use labelAt, tintOf, slicePath from "./scale.contract"
+use labelAt, valueAt, tintOf, slicePath from "./scale.contract"
 use chartValue from "./format.contract"
 use ChartViewport, ChartEmpty, ChartLoading, chartReveal from "./parts.contract"
 
 fn sliceTotal(slices: ChartSlice[]): number = sum(slices.map(s => max(0, s.value)))
 fn sliceStart(slices: ChartSlice[], j: number): number = sum(slices.slice(0, j).map(s => max(0, s.value))) / max(sliceTotal(slices), 0.000001)
-fn sliceShare(slices: ChartSlice[], j: number): number = sliceStart(slices, j + 1) - sliceStart(slices, j)
+// Where each slice starts, counted once per change of the data rather than in each
+// slice's row (`lower-row-own-list`): `edges[j]` is `sliceStart(slices, j)`, the last one 1.
+fn sliceEdges(slices: ChartSlice[]): number[] = range(slices.length + 1).map(j => sliceStart(slices, j))
+fn edgeShare(edges: number[], j: number): number = valueAt(edges, j + 1) - valueAt(edges, j)
 fn sliceAt(slices: ChartSlice[], j: number): string = match slices.at(j) { case some(s) => s.label, case none => "" }
 fn sliceValueAt(slices: ChartSlice[], j: number): number = match slices.at(j) { case some(s) => s.value, case none => 0 }
 
@@ -37,6 +40,7 @@ component PieChart
   derive still = screen.prefersReducedMotion
   derive picked = chosen < slices.length ? chosen : -1
   derive inner = donut ? 58 : 0
+  derive edges = sliceEdges(slices)
   action tapSlice(j: number)
     let next = chosen == j ? -1 : j
     chosen = next
@@ -53,16 +57,16 @@ component PieChart
             g animation=(still ? "none" : "chartReveal 500ms ease-out both")
               for s, j in slices key=s.label
                 if s.value > 0
-                  path d=slicePath(sliceStart(slices, j), sliceStart(slices, j + 1), 96, inner) fill=tintOf(s.tint, j) stroke="-exact-background" stroke-width=(slices.length > 1 ? 2 : 0) stroke-linejoin="round" opacity=(picked < 0 or picked == j ? 1 : 0.35) transition=(still ? "none" : "opacity 150ms ease")
+                  path d=slicePath(valueAt(edges, j), valueAt(edges, j + 1), 96, inner) fill=tintOf(s.tint, j) stroke="-exact-background" stroke-width=(slices.length > 1 ? 2 : 0) stroke-linejoin="round" opacity=(picked < 0 or picked == j ? 1 : 0.35) transition=(still ? "none" : "opacity 150ms ease")
           if donut
             column position="absolute" inset=0 align-items="center" justify-content="center" padding=`${size / 5}px` pointer-events="none" aria-hidden=true
               text (picked >= 0 ? chartValue(sliceValueAt(slices, picked), axis) : centerValue) font="-exact-headline" color="-exact-label" font-variant-numeric="tabular-nums" text-align="center" testId=`${id}-center`
               text (picked >= 0 ? sliceAt(slices, picked) : centerTitle) font="-exact-caption1" color="-exact-secondary-label" text-align="center"
         column flex="1 1 12rem" min-width=0 gap=2
           for s, j in slices key=s.label
-            row flex-wrap="wrap" column-gap=8 row-gap=2 align-items="center" padding="6px 8px" min-height=44 border-radius=8 background-color=(picked == j ? "-exact-secondary-fill" : "transparent") press=tapSlice(j) role="button" aria-label=`${s.label}, ${chartValue(s.value, axis)}, ${formatNumber(sliceShare(slices, j), "percent")}` aria-pressed=(picked == j) testId=`${id}-slice-${j}`
+            row flex-wrap="wrap" column-gap=8 row-gap=2 align-items="center" padding="6px 8px" min-height=44 border-radius=8 background-color=(picked == j ? "-exact-secondary-fill" : "transparent") press=tapSlice(j) role="button" aria-label=`${s.label}, ${chartValue(s.value, axis)}, ${formatNumber(edgeShare(edges, j), "percent")}` aria-pressed=(picked == j) testId=`${id}-slice-${j}`
               view width=10 height=10 border-radius=3 flex-shrink=0 background-color=tintOf(s.tint, j)
               text s.label flex="1 1 5rem" min-width=0 font="-exact-footnote" color="-exact-label"
               row gap=8 align-items="baseline"
                 text chartValue(s.value, axis) font="-exact-footnote" color="-exact-secondary-label" font-variant-numeric="tabular-nums" white-space="nowrap"
-                text formatNumber(sliceShare(slices, j), "percent") min-width=36 text-align="end" font="-exact-footnote" font-weight=600 color="-exact-label" font-variant-numeric="tabular-nums" white-space="nowrap"
+                text formatNumber(edgeShare(edges, j), "percent") min-width=36 text-align="end" font="-exact-footnote" font-weight=600 color="-exact-label" font-variant-numeric="tabular-nums" white-space="nowrap"
